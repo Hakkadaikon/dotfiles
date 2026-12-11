@@ -1,33 +1,34 @@
 local mytabstop = {}
 
+local two_spaces = { tabstop = 2, shiftwidth = 2, expandtab = true }
+local four_spaces = { tabstop = 4, shiftwidth = 4, expandtab = true }
+
 local tabstop_settings = {
-  c = { tabstop = 2, shiftwidth = 2, expandtab = true },
-  h = { tabstop = 2, shiftwidth = 2, expandtab = true },
-  cpp = { tabstop = 2, shiftwidth = 2, expandtab = true },
-  hpp = { tabstop = 2, shiftwidth = 2, expandtab = true },
-  cxx = { tabstop = 2, shiftwidth = 2, expandtab = true },
-  hxx = { tabstop = 2, shiftwidth = 2, expandtab = true },
-  ixx = { tabstop = 2, shiftwidth = 2, expandtab = true },
-  cc = { tabstop = 2, shiftwidth = 2, expandtab = true },
-  hh = { tabstop = 2, shiftwidth = 2, expandtab = true },
-  cs = { tabstop = 4, shiftwidth = 4, expandtab = true },
-  js = { tabstop = 2, shiftwidth = 2, expandtab = true },
-  ts = { tabstop = 2, shiftwidth = 2, expandtab = true },
-  html = { tabstop = 2, shiftwidth = 2, expandtab = true },
-  py = { tabstop = 4, shiftwidth = 4, expandtab = true },
-  rs = { tabstop = 4, shiftwidth = 4, expandtab = true },
+  c = two_spaces,
+  cpp = two_spaces,
+  javascript = two_spaces,
+  javascriptreact = two_spaces,
+  typescript = two_spaces,
+  typescriptreact = two_spaces,
+  html = two_spaces,
+  lua = two_spaces,
+  vim = two_spaces,
+  bash = two_spaces,
+  fish = two_spaces,
+  sh = two_spaces,
+  ruby = two_spaces,
+  cs = four_spaces,
+  python = four_spaces,
+  rust = four_spaces,
   go = { tabstop = 4, shiftwidth = 4, expandtab = false },
-  lua = { tabstop = 2, shiftwidth = 2, expandtab = true },
-  vim = { tabstop = 2, shiftwidth = 2, expandtab = true },
-  bash = { tabstop = 2, shiftwidth = 2, expandtab = true },
-  fish = { tabstop = 2, shiftwidth = 2, expandtab = true },
-  sh = { tabstop = 2, shiftwidth = 2, expandtab = true },
-  rb = { tabstop = 2, shiftwidth = 2, expandtab = true },
 }
 
 local function set_tabstop()
   local ft = vim.bo.filetype
   local config = tabstop_settings[ft]
+
+  -- Follow 'shiftwidth'; ftplugins (python, go) set their own value.
+  vim.bo.softtabstop = -1
 
   if config then
     vim.bo.tabstop = config.tabstop
@@ -42,8 +43,10 @@ local function set_tabstop()
 end
 
 function mytabstop.setup()
-  vim.opt.softtabstop = 4 -- Number of spaces for tab
-  vim.opt.shiftwidth = 4 -- Number of spaces for smart indent, command
+  vim.opt.tabstop = 4
+  vim.opt.shiftwidth = 4
+  vim.opt.expandtab = true
+  vim.opt.softtabstop = -1 -- follow 'shiftwidth'
   vim.api.nvim_create_autocmd("FileType", { pattern = "*", callback = set_tabstop })
 end
 
