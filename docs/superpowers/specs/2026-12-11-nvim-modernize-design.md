@@ -96,8 +96,13 @@ maintained equivalent and record the substitution in the final report.
 
 User-visible capability changes that follow from the table:
 - Comment keys change from nerdcommenter's `<leader>c…` to `gc` / `gcc`.
-- Completion menu is the built-in popup menu (no ghost text). Keys `<C-n>`,
-  `<C-p>`, `<CR>` to accept, `<C-e>` to cancel, `<C-l>` to trigger keep working.
+- Completion menu is the built-in popup menu (no ghost text). `<C-n>`,
+  `<C-p>`, `<C-e>` (cancel) are built-in defaults. `<C-l>` to trigger stays.
+  The built-in `<CR>` always inserts a newline (verified on
+  0.14.0-nightly+8a7d6a8), so the config maps insert-mode `<CR>` to keep the
+  old behavior: menu open → accept the selected item, or the first item when
+  none is selected; menu closed → normal newline, delegated to mini.pairs so
+  its bracket handling still applies.
 - Spell marking comes from built-in `'spell'` instead of spelunker.
 - Start screen looks different (mini.starter).
 - Git hunk keys: gitsigns ships no default maps, so the gitgutter defaults are
