@@ -4,12 +4,14 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-26.05-darwin";
     flake-utils.url = "github:numtide/flake-utils";
+    neovim-nightly-overlay.url = "github:nix-community/neovim-nightly-overlay";
   };
 
   outputs = {
     self,
     nixpkgs,
     flake-utils,
+    neovim-nightly-overlay,
     ...
   }:
 
@@ -21,13 +23,16 @@
         config.allowUnfreePredicate = pkg: pkgs.lib.getName pkg == "context-mode";
       };
       context-mode = pkgs.callPackage ./nix/context-mode { };
+      neovim = neovim-nightly-overlay.packages.${system}.default;
 
       # loop-engineering / test-design / formal-verification skills (and their
       # TLA+/Apalache/Lean toolchain) moved to the hymme repo's flake.
       # See github:Hakkadaikon/hymme.
 
       tools = [
-        pkgs.neovim
+        neovim
+        pkgs.tree-sitter
+        pkgs.stdenv.cc
         pkgs.wezterm
         pkgs.stylua
         pkgs.shfmt
@@ -45,8 +50,8 @@
     in
     {
       packages = {
-        default = pkgs.neovim;
-        neovim = pkgs.neovim;
+        default = neovim;
+        neovim = neovim;
         # `nix profile install .#tools` installs everything env.sh used to apt/brew.
         tools = pkgs.buildEnv {
           name = "dotfiles-tools";
