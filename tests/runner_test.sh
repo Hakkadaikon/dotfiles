@@ -69,6 +69,49 @@ else
 fi
 rm -rf "$tmpdir"
 
+# Guard, not red-first: nothing in the config references stdpath("data") .. "/lazy"
+# any more, so a leftover lazy.nvim checkout sitting there must stay inert. The
+# fake plugin's init.lua would error if anything loaded it. A failed/updated
+# install rewrites the lockfile, so this gets its own config dir too (symlinks
+# to the repo's config, a *copy* of the lockfile, never the repo's).
+tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/nvim-leftover-lazy-cfg.XXXXXX")
+mkdir -p "$tmpdir/nvim"
+ln -s "$PWD/home/.config/nvim/init.lua" "$tmpdir/nvim/init.lua"
+ln -s "$PWD/home/.config/nvim/lua" "$tmpdir/nvim/lua"
+[ -f home/.config/nvim/nvim-pack-lock.json ] &&
+  cp home/.config/nvim/nvim-pack-lock.json "$tmpdir/nvim/nvim-pack-lock.json"
+datadir=$(mktemp -d "${TMPDIR:-/tmp}/nvim-leftover-lazy-data.XXXXXX")
+mkdir -p "$datadir/nvim/lazy/lazy.nvim/lua/lazy"
+printf 'error("old lazy loaded")\n' >"$datadir/nvim/lazy/lazy.nvim/lua/lazy/init.lua"
+# A symlink of the already-installed site dir, so vim.pack sees every plugin
+# already there and never touches the network or the lockfile.
+ln -s "$T/data/nvim/site" "$datadir/nvim/site"
+script=$(mktemp "${TMPDIR:-/tmp}/nvim-leftover-lazy-script.XXXXXX.lua")
+cat >"$script" <<'LUA'
+local has_lazy = false
+for _, p in ipairs(vim.opt.rtp:get()) do
+  if p:find("/lazy/", 1, true) then
+    has_lazy = true
+    break
+  end
+end
+io.write("ERRMSG=" .. vim.v.errmsg .. "\n")
+io.write("HASLAZY=" .. tostring(has_lazy) .. "\n")
+LUA
+lock_before=$(git status --porcelain home/.config/nvim/nvim-pack-lock.json)
+out=$(XDG_CONFIG_HOME="$tmpdir" XDG_DATA_HOME="$datadir" XDG_STATE_HOME="$T/state" XDG_CACHE_HOME="$T/cache" \
+  timeout 60 "$NVIM" --cmd "luafile tests/nvim/pre.lua" -u "$tmpdir/nvim/init.lua" --headless \
+  -l "$script" 2>&1); rc=$?
+lock_after=$(git status --porcelain home/.config/nvim/nvim-pack-lock.json)
+rm -rf "$tmpdir" "$datadir" "$script"
+if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q '^ERRMSG=$' && printf '%s' "$out" | grep -q '^HASLAZY=false$' &&
+  [ "$lock_before" = "$lock_after" ]; then
+  echo "ok - leftover lazy.nvim data is ignored"
+else
+  echo "not ok - leftover lazy.nvim data is ignored (rc=$rc): $out"
+  fail=1
+fi
+
 out=$(run_fixture tests/nvim/fixtures/runner/pass); rc=$?
 assert_case "runner exits zero when all tests pass" 0 "$out" "$rc" "2 passed, 0 failed"
 
