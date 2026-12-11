@@ -71,11 +71,6 @@ function mylsp.setup()
   })
 
   vim.o.updatetime = 500
-  local reference_hl =
-    { underline = true, fg = "#A00000", bg = "#104040", ctermfg = 1, ctermbg = 8, cterm = { underline = true } }
-  vim.api.nvim_set_hl(0, "LspReferenceText", reference_hl)
-  vim.api.nvim_set_hl(0, "LspReferenceRead", reference_hl)
-  vim.api.nvim_set_hl(0, "LspReferenceWrite", reference_hl)
 end
 
 return mylsp
