@@ -1,111 +1,68 @@
 local mylsp = {}
 
+--- @type string[]
+mylsp.servers = {
+  "rust_analyzer",
+  "gopls",
+  "vimls",
+  "lua_ls",
+  "jdtls",
+  "terraformls",
+  "clangd",
+  "intelephense",
+  "denols",
+}
+
 function mylsp.setup()
-  -- vim.lsp.set_log_level("off")
-
-  local capabilities = require("cmp_nvim_lsp").default_capabilities()
-
-  local server_settings = {
-    clangd = {
-      cmd = {
-        "clangd",
-        "--background-index",
-        "--clang-tidy",
-        "--completion-style=detailed",
-      },
-      settings = {
-        clangd = {
-          fallbackFlags = {
-            -- "-std=c++17",
-          },
-        },
-      },
-    },
-    intelephense = {
-      settings = {
-        intelephense = {
-          environment = {
-            phpVersion = "8.2",
-          },
-        },
-      },
-    },
-    denols = {
-      root_dir = require("lspconfig").util.root_pattern("deno.json", "deno.jsonc"),
-      init_options = {
-        lint = true,
-        unstable = true,
-        suggest = {
-          imports = {
-            hosts = {
-              ["https://deno.land"] = true,
-              ["https://cdn.nest.land"] = true,
-              ["https://crux.land"] = true,
-            },
-          },
-        },
-      },
-    },
-  }
-
-  require("mason").setup({})
-
-  require("mason-lspconfig").setup({
-    ensure_installed = {
-      "rust_analyzer",
-      "gopls",
-      "vimls",
-      "lua_ls",
-      "jdtls",
-      "terraformls",
+  vim.lsp.config("clangd", {
+    cmd = {
       "clangd",
-      "intelephense",
-      "denols",
-    },
-    handlers = {
-      function(server_name)
-        local opts = {
-          capabilities = capabilities,
-        }
-
-        if server_settings[server_name] then
-          opts = vim.tbl_deep_extend("force", opts, server_settings[server_name])
-        end
-
-        require("lspconfig")[server_name].setup(opts)
-      end,
+      "--background-index",
+      "--clang-tidy",
+      "--completion-style=detailed",
     },
   })
-
-  vim.cmd([[
-  set updatetime=500
-  highlight LspReferenceText  cterm=underline ctermfg=1 ctermbg=8 gui=underline guifg=#A00000 guibg=#104040
-  highlight LspReferenceRead  cterm=underline ctermfg=1 ctermbg=8 gui=underline guifg=#A00000 guibg=#104040
-  highlight LspReferenceWrite cterm=underline ctermfg=1 ctermbg=8 gui=underline guifg=#A00000 guibg=#104040
-  augroup lsp_document_highlight
-    autocmd!
-    "autocmd CursorHold,CursorHoldI * lua vim.lsp.buf.document_highlight()
-    "autocmd CursorMoved,CursorMovedI * lua vim.lsp.buf.clear_references()
-  augroup END
-  ]])
-
-  local cmp = require("cmp")
-  cmp.setup({
-    snippet = {
-      expand = function(args)
-        vim.fn["vsnip#anonymous"](args.body)
-      end,
+  vim.lsp.config("intelephense", {
+    settings = {
+      intelephense = {
+        environment = {
+          phpVersion = "8.2",
+        },
+      },
     },
-    sources = { { name = "nvim_lsp" }, { name = "buffer" }, { name = "path" } },
-    mapping = cmp.mapping.preset.insert({
-      ["<C-p>"] = cmp.mapping.select_prev_item(),
-      ["<C-n>"] = cmp.mapping.select_next_item(),
-      ["<C-l>"] = cmp.mapping.complete(),
-      ["<C-e>"] = cmp.mapping.abort(),
-      ["<CR>"] = cmp.mapping.confirm({ select = true }),
-    }),
-    experimental = { ghost_text = true },
   })
+  vim.lsp.config("denols", {
+    root_markers = { "deno.json", "deno.jsonc" },
+    init_options = {
+      lint = true,
+      unstable = true,
+      suggest = {
+        imports = {
+          hosts = {
+            ["https://deno.land"] = true,
+            ["https://cdn.nest.land"] = true,
+            ["https://crux.land"] = true,
+          },
+        },
+      },
+    },
+  })
+  vim.lsp.enable(mylsp.servers)
+
+  require("mason").setup()
+  require("mason-lspconfig").setup({
+    -- Install servers only when a user is looking at the session, never in
+    -- headless runs (tests, scripts).
+    ensure_installed = #vim.api.nvim_list_uis() > 0 and mylsp.servers or {},
+    automatic_enable = false,
+  })
+
+  vim.o.updatetime = 500
+  local reference_hl =
+    { underline = true, fg = "#A00000", bg = "#104040", ctermfg = 1, ctermbg = 8, cterm = { underline = true } }
+  vim.api.nvim_set_hl(0, "LspReferenceText", reference_hl)
+  vim.api.nvim_set_hl(0, "LspReferenceRead", reference_hl)
+  vim.api.nvim_set_hl(0, "LspReferenceWrite", reference_hl)
 end
 
 return mylsp
