@@ -94,11 +94,6 @@ end
 
 local passed, failed = 0, 0
 
--- Also runs before the first test: an argument-less start opens the
--- non-modifiable mini.starter buffer, so a lone test file's first test
--- would otherwise see different state than every other test.
-cleanup()
-
 local files = vim.fn.sort(vim.fn.globpath(dir, "*_test.lua", false, true))
 for _, f in ipairs(files) do
   local chunk, load_err = loadfile(f)
@@ -113,6 +108,13 @@ for _, f in ipairs(files) do
     failed = failed + 1
   end
 end
+
+-- Runs after every file has loaded (so load-time snapshots, like
+-- plugins_test.lua's startup_deprecations, still describe the real startup
+-- state) but before the first test: an argument-less start opens the
+-- non-modifiable mini.starter buffer, so a lone test file's first test would
+-- otherwise see different state than every other test.
+cleanup()
 
 for _, t in ipairs(registered) do
   local run_ok, err = xpcall(t.fn, function(e)

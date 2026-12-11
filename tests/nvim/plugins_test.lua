@@ -8,6 +8,10 @@ end
 -- Snapshot at load time, before any test runs: tests in other files trigger
 -- LSP activation, whose plugin code may legitimately hit deprecated shims.
 local startup_deprecations = vim.deepcopy(deprecations)
+-- This file loads last, so if the runner's between-test cleanup ran before
+-- loading instead of right before the first test, this buffer would already
+-- be the cleaned, modifiable one instead of the real startup buffer.
+local startup_modifiable = vim.bo.modifiable
 
 test("startup has no errors", function()
   eq("", startup.errmsg)
@@ -18,6 +22,10 @@ end)
 test("startup has no deprecation warnings", function()
   eq({}, startup_deprecations)
   ok(not startup.messages:lower():find("deprecated"), startup.messages)
+end)
+
+test("startup snapshot runs before the runner's cleanup", function()
+  eq(false, startup_modifiable)
 end)
 
 test("runs on a nightly build", function()
