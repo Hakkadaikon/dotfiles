@@ -153,6 +153,62 @@ test("explorer opens at a directory buffer's path", function()
   vim.cmd.cd(cwd)
 end)
 
+test("git buffer gets hunk keymaps", function()
+  local cwd = vim.fn.getcwd()
+  local dir = vim.fn.tempname()
+  vim.fn.mkdir(dir, "p")
+  local function git(...)
+    -- Throwaway identity; never touches the user's git config or hooks.
+    -- stylua: ignore
+    local result = vim.system({
+      "git", "-C", dir,
+      "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+      "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null",
+      ...,
+    }):wait()
+    eq(0, result.code, result.stderr)
+  end
+  vim.fn.writefile({ "one", "two", "three" }, dir .. "/f.txt")
+  git("init")
+  git("add", "f.txt")
+  git("commit", "-m", "c")
+  vim.cmd.edit(dir .. "/f.txt")
+  vim.api.nvim_buf_set_lines(0, 0, 1, false, { "changed" })
+  local function buffer_map(lhs, mode)
+    return vim.fn.maparg(lhs, mode, false, true).buffer == 1
+  end
+  local attached = vim.wait(3000, function()
+    return buffer_map("]c", "n")
+  end, 50)
+  ok(attached, "gitsigns never attached hunk keymaps")
+  for _, lhs in ipairs({ "]c", "[c", "<leader>hp", "<leader>hs", "<leader>hu" }) do
+    ok(buffer_map(lhs, "n"), "missing buffer-local n map " .. lhs)
+  end
+  for _, lhs in ipairs({ "ic", "ac" }) do
+    for _, mode in ipairs({ "o", "x" }) do
+      ok(buffer_map(lhs, mode), "missing buffer-local " .. mode .. " map " .. lhs)
+    end
+  end
+  vim.cmd.cd(cwd)
+end)
+
+test("non-git buffer gets no hunk keymaps", function()
+  local cwd = vim.fn.getcwd()
+  local file = vim.fn.tempname()
+  vim.fn.writefile({ "x" }, file)
+  vim.v.errmsg = ""
+  vim.cmd.edit(file)
+  vim.wait(500)
+  ok(vim.fn.maparg("]c", "n", false, true).buffer ~= 1, "unexpected buffer-local ]c map")
+  eq("", vim.v.errmsg)
+  vim.cmd.cd(cwd)
+end)
+
+test("sa opens the start screen", function()
+  feed("sa")
+  eq("ministarter", vim.bo.filetype)
+end)
+
 test("opening a directory raises no error", function()
   local cwd = vim.fn.getcwd()
   local tmp = vim.fn.tempname()
