@@ -44,6 +44,30 @@ test("with a ui mason installs exactly the enabled servers", function()
   eq(nil, c.mason_lspconfig.handlers)
 end)
 
+test("with a ui the parser set is requested", function()
+  local c =
+    child({ "tests/nvim/fixtures/spies.lua", "tests/nvim/fixtures/fake_ui.lua" }, "tests/nvim/fixtures/dump.lua")
+  local want = {
+    "bash",
+    "c",
+    "cpp",
+    "fish",
+    "go",
+    "java",
+    "javascript",
+    "lua",
+    "markdown",
+    "php",
+    "rust",
+    "terraform",
+    "typescript",
+    "vim",
+  }
+  local got = vim.deepcopy(c.parsers)
+  table.sort(got)
+  eq(want, got)
+end)
+
 test("headless start triggers no installs", function()
   local c = child({ "tests/nvim/fixtures/spies.lua" }, "tests/nvim/fixtures/dump.lua")
   eq({}, c.mason_lspconfig.ensure_installed or {})
