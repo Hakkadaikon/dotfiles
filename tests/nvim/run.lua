@@ -42,8 +42,23 @@ function _G.child(cmd_files, script)
     table.insert(cmd, "luafile " .. f)
   end
   vim.list_extend(cmd, { "-u", vim.fn.stdpath("config") .. "/init.lua", "--headless", "-l", script })
-  local result = vim.system(cmd, { text = true }):wait()
-  return vim.json.decode(result.stdout)
+  local result = vim.system(cmd, { text = true, timeout = 60000 }):wait()
+  if result.code ~= 0 then
+    error(string.format("child exited %d\nstderr: %s\nstdout: %s", result.code, result.stderr, result.stdout), 0)
+  end
+  local decode_ok, decoded = pcall(vim.json.decode, result.stdout)
+  if not decode_ok then
+    error(
+      string.format(
+        "child stdout is not valid JSON: %s\nstderr: %s\nstdout: %s",
+        tostring(decoded),
+        result.stderr,
+        result.stdout
+      ),
+      0
+    )
+  end
+  return decoded
 end
 
 -- Captured before any test runs, per the contract.
