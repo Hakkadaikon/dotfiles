@@ -44,7 +44,11 @@ function M.with_client(capabilities, fn)
     assert(attached, "fake client did not attach")
     fn(buf)
   end)
-  vim.lsp.stop_client(id, true)
+  -- vim.lsp.stop_client() is deprecated in favor of Client:stop().
+  local client = vim.lsp.get_client_by_id(id)
+  if client then
+    client:stop(true)
+  end
   vim.wait(1000, function()
     return vim.lsp.get_client_by_id(id) == nil
   end)
