@@ -26,4 +26,6 @@ check "flake tools can build treesitter parsers" bash -c '
   nix eval --json .#tools.paths --apply "ps: map (p: p.pname or p.name) ps" | grep -q tree-sitter &&
   nix eval --json .#tools.paths --apply "ps: map (p: p.pname or p.name) ps" | grep -q -E "gcc|clang"'
 
+check "format.sh covers the tests" grep -q -E 'find .*tests' format.sh
+
 exit "$fail"

@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# One entry point: stylua check, tests/repo_test.sh, tests/runner_test.sh, the
+# Neovim tests. Exits non-zero if any stage fails; always runs all four.
+# `--clean` wipes the isolated test directories first.
+set -u
+
+REPO="$(cd "$(dirname "$0")" && pwd)"
+cd "$REPO" || exit 1
+
+STYLUA="${STYLUA:-stylua}"
+NVIM="$(nix build .#neovim --no-link --print-out-paths)/bin/nvim"
+T="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles-nvim-test"
+
+if [ "${1:-}" = "--clean" ]; then
+  rm -rf "$T"
+fi
+
+status=0
+
+find home/.config tests -type f -name "*.lua" -not -path "*/fixtures/runner/broken/*" -print0 |
+  xargs -0 "$STYLUA" --check
+[ $? -eq 0 ] || status=1
+
+bash tests/repo_test.sh
+[ $? -eq 0 ] || status=1
+
+# Guard so a self-test of this script (tests/runner_test.sh) does not recurse
+# into another full ./test.sh run.
+DOTFILES_TEST_SH_NESTED=1 bash tests/runner_test.sh
+[ $? -eq 0 ] || status=1
+
+XDG_CONFIG_HOME="$REPO/home/.config" XDG_DATA_HOME="$T/data" XDG_STATE_HOME="$T/state" XDG_CACHE_HOME="$T/cache" \
+  "$NVIM" --cmd "luafile tests/nvim/pre.lua" -u home/.config/nvim/init.lua --headless -l tests/nvim/run.lua tests/nvim
+[ $? -eq 0 ] || status=1
+
+exit "$status"

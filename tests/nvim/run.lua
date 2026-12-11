@@ -1,0 +1,102 @@
+-- Dependency-free test runner. Loaded with `-l tests/nvim/run.lua <dir>`
+-- after the config, so VimEnter has already fired (see the test harness
+-- contract in .superpowers/sdd/2026-12-11-nvim-modernize/common.md).
+local dir = _G.arg[1]
+
+_G.repo = vim.fn.getcwd()
+
+local registered = {}
+
+function _G.test(name, fn)
+  table.insert(registered, { name = name, fn = fn })
+end
+
+function _G.eq(expected, actual, msg)
+  if not vim.deep_equal(expected, actual) then
+    error(
+      string.format(
+        "%sexpected: %s\nactual: %s",
+        msg and (msg .. "\n") or "",
+        vim.inspect(expected),
+        vim.inspect(actual)
+      ),
+      0
+    )
+  end
+end
+
+function _G.ok(cond, msg)
+  if not cond then
+    error(msg or "assertion failed", 0)
+  end
+end
+
+function _G.feed(keys)
+  vim.api.nvim_feedkeys(vim.keycode(keys), "xt", false)
+end
+
+function _G.child(cmd_files, script)
+  local cmd = { vim.v.progpath }
+  for _, f in ipairs(cmd_files) do
+    table.insert(cmd, "--cmd")
+    table.insert(cmd, "luafile " .. f)
+  end
+  vim.list_extend(cmd, { "-u", vim.fn.stdpath("config") .. "/init.lua", "--headless", "-l", script })
+  local result = vim.system(cmd, { text = true }):wait()
+  return vim.json.decode(result.stdout)
+end
+
+-- Captured before any test runs, per the contract.
+_G.startup = {
+  errmsg = vim.v.errmsg,
+  messages = vim.api.nvim_exec2("messages", { output = true }).output,
+}
+
+-- Between tests: wipe all buffers except one empty one, close extra windows
+-- and tabs, leave insert mode.
+local function cleanup()
+  vim.cmd("stopinsert")
+  vim.cmd("tabonly")
+  vim.cmd("only")
+  vim.cmd("enew")
+  local keep = vim.api.nvim_get_current_buf()
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    if buf ~= keep then
+      pcall(vim.api.nvim_buf_delete, buf, { force = true })
+    end
+  end
+end
+
+local passed, failed = 0, 0
+
+local files = vim.fn.sort(vim.fn.globpath(dir, "*_test.lua", false, true))
+for _, f in ipairs(files) do
+  local chunk, load_err = loadfile(f)
+  local run_ok, err
+  if chunk then
+    run_ok, err = pcall(chunk)
+  else
+    run_ok, err = false, load_err
+  end
+  if not run_ok then
+    print("not ok - " .. vim.fn.fnamemodify(f, ":t") .. ": " .. tostring(err))
+    failed = failed + 1
+  end
+end
+
+for _, t in ipairs(registered) do
+  local run_ok, err = xpcall(t.fn, function(e)
+    return debug.traceback(e, 2)
+  end)
+  if run_ok then
+    print("ok - " .. t.name)
+    passed = passed + 1
+  else
+    print("not ok - " .. t.name .. ": " .. tostring(err))
+    failed = failed + 1
+  end
+  cleanup()
+end
+
+print(string.format("%d passed, %d failed", passed, failed))
+os.exit((passed > 0 and failed == 0) and 0 or 1)
