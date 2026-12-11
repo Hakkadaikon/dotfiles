@@ -30,5 +30,6 @@ check "format.sh covers the tests" grep -q -E 'find .*tests' format.sh
 
 check "env.sh links the plugin lockfile" grep -q -F '${CONFIG_DIR}/nvim/nvim-pack-lock.json' env.sh
 check "config does not use vim.loop" bash -c '! grep -rn "vim\.loop" home/.config/nvim'
+check "config requires modules with dots" bash -c '! grep -rnE "require\(\"my/" home/.config/nvim'
 
 exit "$fail"

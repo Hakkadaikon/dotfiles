@@ -12,7 +12,7 @@ function mycompletion.enter()
 end
 
 function mycompletion.setup()
-  local mapset = require("my/lib/mapset").mapset
+  local mapset = require("my.lib.mapset").mapset
 
   vim.o.autocomplete = true
   vim.o.completeopt = "menuone,noselect,popup"

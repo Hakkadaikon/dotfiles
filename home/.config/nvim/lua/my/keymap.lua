@@ -2,11 +2,11 @@ local mykeymap = {}
 
 -- LSP key bindings
 function mykeymap.setup()
-  local mapset = require("my/lib/mapset").mapset
-  local quickrun = require("my/lib/quickrun")
-  local vfiler = require("my/lib/vfiler")
-  local treemonkey = require("my/lib/treemonkey")
-  local favorite_buffer = require("my/lib/favorite_buffer")
+  local mapset = require("my.lib.mapset").mapset
+  local quickrun = require("my.lib.quickrun")
+  local vfiler = require("my.lib.vfiler")
+  local treemonkey = require("my.lib.treemonkey")
+  local favorite_buffer = require("my.lib.favorite_buffer")
   local overlook = require("overlook.api")
 
   mapset.xo("m")({ desc = "Treemonkey select", treemonkey.select })
