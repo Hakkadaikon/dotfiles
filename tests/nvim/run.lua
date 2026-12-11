@@ -67,6 +67,14 @@ _G.startup = {
   messages = vim.api.nvim_exec2("messages", { output = true }).output,
 }
 
+-- A broken startup (e.g. plugins could not be installed) would fail most
+-- tests slowly and noisily; fail fast with the real cause instead.
+if _G.startup.errmsg ~= "" then
+  print("startup failed: " .. _G.startup.errmsg)
+  print(_G.startup.messages)
+  os.exit(1)
+end
+
 -- Between tests: wipe all buffers except one empty one, close extra windows
 -- and tabs, leave insert mode.
 local function cleanup()

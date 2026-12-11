@@ -12,6 +12,7 @@ FILES=(
   ".vimrc"
   "${CONFIG_DIR}/nvim/init.lua"
   "${CONFIG_DIR}/nvim/lua"
+  "${CONFIG_DIR}/nvim/nvim-pack-lock.json"
   "${CONFIG_DIR}/wezterm/wezterm.lua"
   "${CONFIG_DIR}/fish/config.fish"
   "${CONFIG_DIR}/fish/conf.d/nix-profile.fish"
@@ -66,8 +67,8 @@ function install() {
   #   $1 = profile Name, $2 = add ref, $3.. = extra add flags
   _profile_ensure() {
     # `nix profile list` colorizes the Name even without a TTY; strip ANSI first.
-    if nix profile list 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' \
-       | grep -qE "^Name:[[:space:]]+$1\$"; then
+    if nix profile list 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' |
+      grep -qE "^Name:[[:space:]]+$1\$"; then
       nix profile upgrade --refresh "$1"
     elif nix profile add --help >/dev/null 2>&1; then
       nix profile add "${@:2}"

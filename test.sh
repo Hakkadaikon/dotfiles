@@ -13,6 +13,9 @@ T="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles-nvim-test"
 
 if [ "${1:-}" = "--clean" ]; then
   rm -rf "$T"
+  # Tells tests/runner_test.sh that $T was just wiped, so its nested ./test.sh
+  # run really exercises the cold start (plugin install from nothing).
+  export DOTFILES_TEST_COLD=1
 fi
 
 status=0

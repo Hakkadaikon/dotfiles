@@ -1,0 +1,93 @@
+{
+  "plugins": {
+    "copilot.vim": {
+      "rev": "a12fd5672110c8aa7e3c8419e28c96943ca179be",
+      "src": "https://github.com/github/copilot.vim"
+    },
+    "diffview.nvim": {
+      "rev": "4516612fe98ff56ae0415a259ff6361a89419b0a",
+      "src": "https://github.com/sindrets/diffview.nvim"
+    },
+    "gitsigns.nvim": {
+      "rev": "18afa45c4ca6dc8aaf6dacaca7559fc5c290cb48",
+      "src": "https://github.com/lewis6991/gitsigns.nvim"
+    },
+    "mason-lspconfig.nvim": {
+      "rev": "761d376b5fbe6b21f659432ffadc1205c660176c",
+      "src": "https://github.com/mason-org/mason-lspconfig.nvim"
+    },
+    "mason.nvim": {
+      "rev": "2a6940af80375532e5e9e7c1f2fc6319a1b7a69d",
+      "src": "https://github.com/mason-org/mason.nvim"
+    },
+    "mini.pairs": {
+      "rev": "e332261859814c307e72458222070f84b6d6f4e8",
+      "src": "https://github.com/nvim-mini/mini.pairs"
+    },
+    "mini.starter": {
+      "rev": "6bf56c3c2f964917fbdd208bd5ef9fac1a2a644f",
+      "src": "https://github.com/nvim-mini/mini.starter"
+    },
+    "nvim-lspconfig": {
+      "rev": "06aa01dd2fbc5ae0b0da17789c04d1a2c793e731",
+      "src": "https://github.com/neovim/nvim-lspconfig"
+    },
+    "nvim-treesitter": {
+      "rev": "a7250f678e38943f12cd72c6d962ad564626c0aa",
+      "src": "https://github.com/nvim-treesitter/nvim-treesitter",
+      "version": "'main'"
+    },
+    "nvim_context_vt": {
+      "rev": "74c5ec8786426c5458e1a9f6b8b2fd6977ba01ab",
+      "src": "https://github.com/andersevenrud/nvim_context_vt"
+    },
+    "overlook.nvim": {
+      "rev": "f7326ade106e1d0cb908c35e71d8f5b57fc322ee",
+      "src": "https://github.com/WilliamHsieh/overlook.nvim"
+    },
+    "plenary.nvim": {
+      "rev": "74b06c6c75e4eeb3108ec01852001636d85a932b",
+      "src": "https://github.com/nvim-lua/plenary.nvim"
+    },
+    "telescope.nvim": {
+      "rev": "1e1bab730218eaf97fce743be3f56e51075928ac",
+      "src": "https://github.com/nvim-telescope/telescope.nvim"
+    },
+    "tiny-code-action.nvim": {
+      "rev": "91a9c32228e9a7761d241023d9ebb9d11d8fb10d",
+      "src": "https://github.com/rachartier/tiny-code-action.nvim"
+    },
+    "tiny-inline-diagnostic.nvim": {
+      "rev": "02804864ff560cf99be11ba4e5a0a7ef62f8593b",
+      "src": "https://github.com/rachartier/tiny-inline-diagnostic.nvim"
+    },
+    "tokyonight.nvim": {
+      "rev": "d8e9ca64c0b8e574051f14bf1486ecd12b81de89",
+      "src": "https://github.com/folke/tokyonight.nvim"
+    },
+    "treemonkey.nvim": {
+      "rev": "fa2b0fe24673f2ff42702fcc2769d2631294cb9e",
+      "src": "https://github.com/atusy/treemonkey.nvim"
+    },
+    "vfiler.vim": {
+      "rev": "6c8188b145b0d31c2fdf5c935f8aa4e0f181300f",
+      "src": "https://github.com/obaland/vfiler.vim"
+    },
+    "vim-edgemotion": {
+      "rev": "8d16bd92f6203dfe44157d43be7880f34fd5c060",
+      "src": "https://github.com/haya14busa/vim-edgemotion"
+    },
+    "vim-fugitive": {
+      "rev": "3b753cf8c6a4dcde6edee8827d464ba9b8c4a6f0",
+      "src": "https://github.com/tpope/vim-fugitive"
+    },
+    "vim-quickrun": {
+      "rev": "77b4d6ea9972a206f02c736882c2398c36d2983c",
+      "src": "https://github.com/thinca/vim-quickrun"
+    },
+    "vim-slumlord": {
+      "rev": "5c34739a6ca71ef3617ed71491b3387bb2fb5620",
+      "src": "https://github.com/scrooloose/vim-slumlord"
+    }
+  }
+}

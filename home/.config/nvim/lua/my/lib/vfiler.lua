@@ -1,4 +1,4 @@
-M = {}
+local M = {}
 
 M.open = function()
   local path = vim.fn.bufname(vim.fn.bufnr())

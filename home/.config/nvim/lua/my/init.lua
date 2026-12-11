@@ -3,7 +3,7 @@ local init = {}
 function init.setup()
   local tiny_code = require("my/lib/tiny_code")
 
-  require("my/lazy").setup()
+  require("my/plugins").setup()
   require("my/common").setup()
   require("my/search").setup()
   require("my/lsp").setup()

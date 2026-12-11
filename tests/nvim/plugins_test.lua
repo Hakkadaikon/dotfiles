@@ -1,0 +1,140 @@
+-- Plugin management via vim.pack: the declared set is installed and active,
+-- the removed set is gone, and the lockfile stays in sync with the specs.
+local installed = {} -- name -> vim.pack.get() entry
+for _, p in ipairs(vim.pack.get()) do
+  installed[p.spec.name] = p
+end
+
+-- Snapshot at load time, before any test runs: tests in other files trigger
+-- LSP activation, whose plugin code may legitimately hit deprecated shims.
+local startup_deprecations = vim.deepcopy(deprecations)
+
+test("startup has no errors", function()
+  eq("", startup.errmsg)
+  ok(not startup.messages:find("E%d+:"), startup.messages)
+  ok(not startup.messages:find("stack traceback"), startup.messages)
+end)
+
+test("startup has no deprecation warnings", function()
+  eq({}, startup_deprecations)
+  ok(not startup.messages:lower():find("deprecated"), startup.messages)
+end)
+
+test("runs on a nightly build", function()
+  ok(vim.version().prerelease, vim.inspect(vim.version()))
+end)
+
+test("colorscheme is tokyonight-night", function()
+  eq("tokyonight-night", vim.g.colors_name)
+  eq(nil, vim.api.nvim_get_hl(0, { name = "Normal" }).bg)
+end)
+
+test("config leaks no global M", function()
+  eq(nil, rawget(_G, "M"))
+end)
+
+local wanted = {
+  "nvim-lspconfig",
+  "mason.nvim",
+  "mason-lspconfig.nvim",
+  "mini.pairs",
+  "gitsigns.nvim",
+  "mini.starter",
+  "nvim-treesitter",
+  "tokyonight.nvim",
+  "vfiler.vim",
+  "vim-fugitive",
+  "diffview.nvim",
+  "vim-quickrun",
+  "vim-edgemotion",
+  "copilot.vim",
+  "telescope.nvim",
+  "plenary.nvim",
+  "treemonkey.nvim",
+  "nvim_context_vt",
+  "overlook.nvim",
+  "tiny-inline-diagnostic.nvim",
+  "tiny-code-action.nvim",
+  "vim-slumlord",
+}
+for _, name in ipairs(wanted) do
+  test("plugin " .. name .. " is installed", function()
+    local p = installed[name]
+    ok(p, name .. " is not managed by vim.pack")
+    ok(p.active, name .. " is not active")
+    if name == "mason.nvim" or name == "mason-lspconfig.nvim" then
+      ok(p.spec.src:find("mason-org/", 1, true), p.spec.src)
+    end
+    if name == "nvim-treesitter" then
+      eq("main", p.spec.version)
+    end
+  end)
+end
+
+local removed = {
+  "lazy.nvim",
+  "nvim-cmp",
+  "cmp-nvim-lsp",
+  "vim-vsnip",
+  "nerdcommenter",
+  "vim-highlightedyank",
+  "vim-bracketed-paste",
+  "vim-smartword",
+  "vim-terraform",
+  "spelunker.vim",
+  "vim-smartinput",
+  "vim-gitgutter",
+  "vim-startify",
+}
+for _, name in ipairs(removed) do
+  test("plugin " .. name .. " is absent", function()
+    eq(nil, installed[name])
+    for _, rtp in ipairs(vim.opt.runtimepath:get()) do
+      ok(not vim.endswith(rtp, "/" .. name), rtp)
+    end
+  end)
+end
+
+test("lockfile matches declared plugins", function()
+  local path = vim.fn.stdpath("config") .. "/nvim-pack-lock.json"
+  local lock = vim.json.decode(table.concat(vim.fn.readfile(path), "\n"))
+  local lock_names, spec_names = {}, {}
+  for name in pairs(lock.plugins) do
+    lock_names[name] = true
+  end
+  for _, spec in ipairs(require("my.plugins").specs) do
+    spec_names[spec.name or spec.src:match("([^/]+)$")] = true
+  end
+  eq(spec_names, lock_names)
+  for _, p in ipairs(vim.pack.get()) do
+    eq(lock.plugins[p.spec.name].rev, p.rev, p.spec.name)
+  end
+end)
+
+test("lockfile symlink survives a lock write", function()
+  local lock_rel = "home/.config/nvim/nvim-pack-lock.json"
+  local git_status = { "git", "-C", repo, "status", "--porcelain", lock_rel }
+  local before = vim.system(git_status, { text = true }):wait().stdout
+  local tmp = vim.fn.tempname()
+  local cfg = tmp .. "/cfg/nvim"
+  vim.fn.mkdir(cfg, "p")
+  local src = repo .. "/home/.config/nvim"
+  assert(vim.uv.fs_symlink(src .. "/init.lua", cfg .. "/init.lua"))
+  assert(vim.uv.fs_symlink(src .. "/lua", cfg .. "/lua", { dir = true }))
+  assert(vim.uv.fs_symlink(src .. "/nvim-pack-lock.json", cfg .. "/nvim-pack-lock.json"))
+  local result = vim
+    .system({
+      vim.v.progpath,
+      "--headless",
+      "-u",
+      cfg .. "/init.lua",
+      "+lua vim.pack.update(nil, { force = true, offline = true })",
+      "+qa!",
+    }, { text = true, timeout = 120000, env = { XDG_CONFIG_HOME = tmp .. "/cfg" } })
+    :wait()
+  eq(0, result.code, (result.stderr or "") .. (result.stdout or ""))
+  eq("link", vim.uv.fs_lstat(cfg .. "/nvim-pack-lock.json").type)
+  local after = vim.system(git_status, { text = true }):wait().stdout
+  eq(before, after)
+  vim.fn.delete(tmp, "rf")
+end)
