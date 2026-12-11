@@ -1,3 +1,7 @@
+test("the first test starts in an empty modifiable buffer", function()
+  ok(vim.bo.modifiable, "buffer is not modifiable")
+  eq({ "" }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
+end)
 test("tests run in an isolated data directory", function()
   for _, what in ipairs({ "data", "state", "cache" }) do
     local p = vim.fn.stdpath(what)

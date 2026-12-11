@@ -94,6 +94,11 @@ end
 
 local passed, failed = 0, 0
 
+-- Also runs before the first test: an argument-less start opens the
+-- non-modifiable mini.starter buffer, so a lone test file's first test
+-- would otherwise see different state than every other test.
+cleanup()
+
 local files = vim.fn.sort(vim.fn.globpath(dir, "*_test.lua", false, true))
 for _, f in ipairs(files) do
   local chunk, load_err = loadfile(f)
