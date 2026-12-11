@@ -60,15 +60,12 @@ else
 fi
 rm -rf "$tmpdir"
 
-# ./test.sh itself must still surface test results when stylua fails. Guarded
-# against recursion: test.sh exports DOTFILES_TEST_SH_NESTED before running
-# this script as its own stage 3, so that nested run skips this one case
-# instead of invoking ./test.sh again.
-if [ -n "${DOTFILES_TEST_SH_NESTED:-}" ]; then
-  echo "ok - a format failure does not hide test results"
-else
-  out=$(STYLUA="false" ./test.sh 2>&1); rc=$?
-  assert_case "a format failure does not hide test results" nonzero "$out" "$rc" "passed,"
-fi
+# ./test.sh itself must still surface test results when stylua fails. This
+# always really invokes ./test.sh; DOTFILES_TEST_SH_NESTED tells that nested
+# invocation to skip only its own stage running this script, so it doesn't
+# recurse further while still running stylua, repo_test.sh and the Neovim
+# tests for real.
+out=$(DOTFILES_TEST_SH_NESTED=1 STYLUA="false" ./test.sh 2>&1); rc=$?
+assert_case "a format failure does not hide test results" nonzero "$out" "$rc" "passed,"
 
 exit "$fail"

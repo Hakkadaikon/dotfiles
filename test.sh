@@ -24,10 +24,15 @@ find home/.config tests -type f -name "*.lua" -not -path "*/fixtures/runner/brok
 bash tests/repo_test.sh
 [ $? -eq 0 ] || status=1
 
-# Guard so a self-test of this script (tests/runner_test.sh) does not recurse
-# into another full ./test.sh run.
-DOTFILES_TEST_SH_NESTED=1 bash tests/runner_test.sh
-[ $? -eq 0 ] || status=1
+# tests/runner_test.sh's own self-tests invoke this script recursively (to
+# verify a format failure still surfaces test results). That nested
+# invocation sets DOTFILES_TEST_SH_NESTED, so this stage is skipped only
+# then; stylua, repo_test.sh and the Neovim tests still run and still count
+# toward the nested run's exit status.
+if [ -z "${DOTFILES_TEST_SH_NESTED:-}" ]; then
+  bash tests/runner_test.sh
+  [ $? -eq 0 ] || status=1
+fi
 
 XDG_CONFIG_HOME="$REPO/home/.config" XDG_DATA_HOME="$T/data" XDG_STATE_HOME="$T/state" XDG_CACHE_HOME="$T/cache" \
   "$NVIM" --cmd "luafile tests/nvim/pre.lua" -u home/.config/nvim/init.lua --headless -l tests/nvim/run.lua tests/nvim
