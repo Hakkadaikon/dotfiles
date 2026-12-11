@@ -154,6 +154,9 @@ User-visible capability changes that follow from the table:
 - Insert-mode maps `tn`, `ts`, `tv`, `td`: they fire while typing ordinary
   words and their right-hand sides are malformed (`:<ESC>tabnew<CR>`). Remove
   the insert-mode variants; keep the normal-mode ones.
+- `<C-c>` (QuickRun cleanup) lacks `expr`, so the function's return value is
+  thrown away and `<C-c>` does nothing when no session runs. Make it an expr
+  map: sweep and return nothing while running, pass `<C-c>` through otherwise.
 - `ts` says "Split tab" but runs `:vsplit`, `tv` says "Vsplit" but runs
   `:split`. Keep the behavior, fix the descriptions.
 
