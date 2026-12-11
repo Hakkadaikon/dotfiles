@@ -21,8 +21,19 @@ function mykeymap.setup()
   mapset.n("gn")({ desc = "LSP rename", vim.lsp.buf.rename })
   mapset.n("ga")({ desc = "LSP code action", vim.lsp.buf.code_action })
   mapset.n("ge")({ desc = "Show diagnostics", vim.diagnostic.open_float })
-  mapset.n("g]")({ desc = "Next diagnostic", vim.diagnostic.goto_next })
-  mapset.n("g[")({ desc = "Previous diagnostic", vim.diagnostic.goto_prev })
+  -- Keeps the float that the removed goto_next/goto_prev used to open.
+  local function diagnostic_jump(count)
+    return function()
+      vim.diagnostic.jump({
+        count = count,
+        on_jump = function(_, bufnr)
+          vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+        end,
+      })
+    end
+  end
+  mapset.n("g]")({ desc = "Next diagnostic", diagnostic_jump(1) })
+  mapset.n("g[")({ desc = "Previous diagnostic", diagnostic_jump(-1) })
   mapset.n("<C-j>")({ desc = "Edge motion down", "<Plug>(edgemotion-j)" })
   mapset.n("<C-k>")({ desc = "Edge motion up", "<Plug>(edgemotion-k)" })
   mapset.n("tt")({ desc = "QuickRun", quickrun.run })
