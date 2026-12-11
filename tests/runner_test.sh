@@ -78,6 +78,9 @@ assert_case "runner exits non-zero on a failing test" nonzero "$out" "$rc" "not 
 out=$(run_fixture tests/nvim/fixtures/runner/throw); rc=$?
 assert_case "runner counts a thrown error as a failure and continues" nonzero "$out" "$rc" "not ok - throws" "ok - after throw passes"
 
+out=$(run_fixture tests/nvim/fixtures/runner/cwd); rc=$?
+assert_case "runner restores cwd between tests" nonzero "$out" "$rc" "ok - cwd is back at the start directory"
+
 out=$(run_fixture tests/nvim/fixtures/runner/empty); rc=$?
 assert_case "runner fails when no tests ran" nonzero "$out" "$rc"
 

@@ -76,7 +76,8 @@ if _G.startup.errmsg ~= "" then
 end
 
 -- Between tests: wipe all buffers except one empty one, close extra windows
--- and tabs, leave insert mode.
+-- and tabs, leave insert mode, and restore the working directory ('autochdir'
+-- is set by the config, so editing a file moves cwd even on a failing test).
 local function cleanup()
   vim.cmd("stopinsert")
   vim.cmd("tabonly")
@@ -88,6 +89,7 @@ local function cleanup()
       pcall(vim.api.nvim_buf_delete, buf, { force = true })
     end
   end
+  vim.cmd.cd(_G.repo)
 end
 
 local passed, failed = 0, 0
