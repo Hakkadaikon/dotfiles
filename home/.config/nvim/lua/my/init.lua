@@ -3,6 +3,11 @@ local init = {}
 function init.setup()
   local tiny_code = require("my.lib.tiny_code")
 
+  -- copilot.vim and nvim-lspconfig (both at their latest upstream) still call
+  -- the renamed vim.uri_from_bufnr; a direct assignment pre-empts the
+  -- deprecating lookup entirely. Delete once both stop calling the old name.
+  vim.uri_from_bufnr = vim.uri.from_buf
+
   require("my.plugins").setup()
   require("my.common").setup()
   require("my.search").setup()

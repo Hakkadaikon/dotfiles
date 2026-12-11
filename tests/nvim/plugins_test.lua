@@ -28,6 +28,14 @@ test("startup snapshot runs before the runner's cleanup", function()
   eq(false, startup_modifiable)
 end)
 
+test("opening a file raises no deprecation warning", function()
+  local before = #deprecations
+  vim.cmd.edit(vim.fn.tempname() .. ".lua")
+  vim.wait(500) -- copilot.vim and nvim-lspconfig attach asynchronously
+  eq(before, #deprecations)
+  ok(not vim.fn.execute("messages"):lower():find("deprecated"), vim.fn.execute("messages"))
+end)
+
 test("runs on a nightly build", function()
   ok(vim.version().prerelease, vim.inspect(vim.version()))
 end)
