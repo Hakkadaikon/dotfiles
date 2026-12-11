@@ -8,7 +8,7 @@ M.register = function()
 end
 
 M.jump = function()
-  if favorite_buffer ~= nil then
+  if favorite_buffer ~= nil and vim.api.nvim_buf_is_valid(favorite_buffer) then
     vim.cmd.buffer(favorite_buffer)
   end
 end

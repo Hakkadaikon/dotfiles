@@ -1,29 +1,6 @@
 --- https://zenn.dev/monaqa/articles/2025-07-23-vim-keymap-set-dsl
 local M = {}
 
---- @class mapset_opts: vim.keymap.set.Opts
---- @field [1] map_body
---- @alias mapset_inner fun(t: mapset_opts):nil
-
---- @param mode string | string[]
---- @param buffer_local boolean?
---- @return fun(string): mapset_inner
-local function mapset_with_mode(mode, buffer_local)
-  ---@param lhs string
-  ---@return mapset_inner
-  return function(lhs)
-    ---@param t mapset_opts
-    return function(t)
-      local body = t[1]
-      t[1] = nil
-      if t.buffer == nil then
-        t.buffer = buffer_local
-      end
-      vim.keymap.set(mode, lhs, body, t)
-    end
-  end
-end
-
 ---@alias map_body string | fun():nil|string
 
 ---@class mapset_opts: vim.keymap.set.Opts
@@ -55,7 +32,7 @@ M.mapset = {
   o = mapset_with_mode("o"),
   i = mapset_with_mode("i"),
   c = mapset_with_mode("c"),
-  s = mapset_with_mode("x"),
+  s = mapset_with_mode("s"),
   t = mapset_with_mode("t"),
   nx = mapset_with_mode({ "n", "x" }),
   xs = mapset_with_mode({ "x", "s" }),
