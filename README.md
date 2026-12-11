@@ -2,8 +2,19 @@
 ## Overview
 Build my castle quickly.
 
-## related plugin
-* https://github.com/folke/lazy.nvim
+## Neovim
+Plugins are managed by the built-in `vim.pack`, pinned in
+`home/.config/nvim/nvim-pack-lock.json`.
+
+```
+Run checks:            ./test.sh            (./test.sh --clean for a cold start)
+Update Neovim nightly: nix flake update neovim-nightly-overlay && ./env.sh install
+Update plugins:        :lua vim.pack.update()   then commit nvim-pack-lock.json
+```
+
+Treesitter parsers and LSP servers install automatically on first interactive
+start (needs network). Leftovers from the old lazy.nvim setup
+(`~/.local/share/nvim/lazy/`, `~/.config/nvim/lazy-lock.json`) can be deleted.
 
 ## Usage
 ### Install dependencies
