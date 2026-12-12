@@ -1,9 +1,15 @@
 #!/bin/bash
-# Pin nix/mise.json to the latest mise release (prebuilt binaries, four systems).
+# Pin nix/mise.json to a mise release (prebuilt binaries, four systems): the
+# version given (Renovate bumps it in mise.json; CI passes it here to fix the
+# hashes), else the latest release.
 set -euo pipefail
 
 cd "$(dirname "$0")"
-tag=$(curl -fsSL https://api.github.com/repos/jdx/mise/releases/latest | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p')
+if [ -n "${1:-}" ]; then
+  tag="v${1#v}"
+else
+  tag=$(curl -fsSL https://api.github.com/repos/jdx/mise/releases/latest | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p')
+fi
 sums=$(curl -fsSL "https://github.com/jdx/mise/releases/download/${tag}/SHASUMS256.txt")
 
 # Plain assignments, so set -e aborts on a missing checksum (a $(...) inside the
