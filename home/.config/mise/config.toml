@@ -1,5 +1,5 @@
-# Language servers for Neovim (lua/my/lsp.lua). `./env.sh install` runs
-# `mise install`; `mise upgrade` updates them.
+# Language servers for Neovim (lua/my/lsp.lua) and CLI tools. `./env.sh install`
+# runs `mise install`; `mise upgrade` updates them.
 [tools]
 rust-analyzer = "latest"
 lua-language-server = "latest"
@@ -9,3 +9,10 @@ go = "latest" # the go: backend builds with it
 "npm:intelephense" = "latest"
 "npm:vim-language-server" = "latest"
 "github:clangd/clangd" = "latest"
+
+# CLI tools
+"github:raine/workmux" = "latest"
+"github:raine/git-surgeon" = "latest"
+"github:cantino/mcfly" = "latest"
+"github:alchemmist/lazy-tmux" = "latest"
+"pipx:gita" = "latest"
