@@ -31,6 +31,20 @@ check "mise.json covers four systems" bash -c '
   [ "$(nix eval --impure --json --expr "builtins.attrNames (builtins.fromJSON (builtins.readFile $PWD/nix/mise.json)).sha256")" = \
     "[\"aarch64-darwin\",\"aarch64-linux\",\"x86_64-darwin\",\"x86_64-linux\"]" ]'
 
+# Every server lsp.lua enables needs the mise tool that provides its binary.
+check "mise installs every enabled language server" bash -c '
+  declare -A tool=(
+    [rust_analyzer]=rust-analyzer [gopls]="\"go:golang.org/x/tools/gopls\"" [vimls]="\"npm:vim-language-server\""
+    [lua_ls]=lua-language-server [terraformls]=terraform-ls [clangd]="\"github:clangd/clangd\""
+    [intelephense]="\"npm:intelephense\""
+  )
+  servers=$(sed -n "/^mylsp.servers = {/,/^}/p" home/.config/nvim/lua/my/lsp.lua | grep -o "\"[a-z_]*\"" | tr -d "\"")
+  [ -n "$servers" ] && for s in $servers; do
+    [ -n "${tool[$s]:-}" ] && grep -q -F -x "${tool[$s]} = \"latest\"" home/.config/mise/config.toml || exit 1
+  done'
+check "env.sh links the mise config and fish activation" bash -c '
+  grep -q -F "\${CONFIG_DIR}/mise/config.toml" env.sh && grep -q -F "\${CONFIG_DIR}/fish/conf.d/mise.fish" env.sh'
+
 check "format.sh covers the tests" grep -q -E 'find .*tests' format.sh
 
 check "env.sh links the plugin lockfile" grep -q -F '${CONFIG_DIR}/nvim/nvim-pack-lock.json' env.sh

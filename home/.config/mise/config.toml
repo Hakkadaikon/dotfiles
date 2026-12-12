@@ -1,0 +1,11 @@
+# Language servers for Neovim (lua/my/lsp.lua). `./env.sh install` runs
+# `mise install`; `mise upgrade` updates them.
+[tools]
+rust-analyzer = "latest"
+lua-language-server = "latest"
+terraform-ls = "latest"
+go = "latest" # the go: backend builds with it
+"go:golang.org/x/tools/gopls" = "latest"
+"npm:intelephense" = "latest"
+"npm:vim-language-server" = "latest"
+"github:clangd/clangd" = "latest"

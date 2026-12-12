@@ -20,6 +20,8 @@ FILES=(
   "${CONFIG_DIR}/fish/conf.d/uv.env.fish"
   "${CONFIG_DIR}/fish/conf.d/loopeng.fish"
   "${CONFIG_DIR}/fish/conf.d/ssh-agent.fish"
+  "${CONFIG_DIR}/fish/conf.d/mise.fish"
+  "${CONFIG_DIR}/mise/config.toml"
   "${CONFIG_DIR}/fish/functions"
   "${CONFIG_DIR}/loopeng"
   "${CONFIG_DIR}/git/hooks"
@@ -89,6 +91,8 @@ function install() {
   fi
   # dotfiles tools (neovim/wezterm/stylua/shfmt/fish/bubblewrap/socat); profile Name: tools.
   _profile_ensure tools "${DOTFILES_DIR}#tools"
+  # Language servers for Neovim, from ~/.config/mise/config.toml (mise comes from the tools above).
+  command -v mise >/dev/null 2>&1 && mise install
   # Skill toolchain (TLA+/Apalache/make/python3/Lean) lives in the hymme plugin's
   # flake so the loop-engineering / test-design / formal-verification skills find
   # their tools on PATH; profile Name: skill-tools. python3 collides with dotfiles'
