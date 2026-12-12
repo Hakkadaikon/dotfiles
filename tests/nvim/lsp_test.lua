@@ -75,11 +75,13 @@ test("headless start triggers no installs", function()
 end)
 
 test("no lsp client starts without a server binary", function()
-  local path = vim.env.PATH
-  vim.env.PATH = ""
-  vim.cmd.edit(vim.fn.tempname() .. ".php")
-  vim.wait(200)
-  vim.env.PATH = path
+  local with_git_only_path = dofile("tests/nvim/fixtures/git_only_path.lua")
+  with_git_only_path(function()
+    vim.cmd.edit(vim.fn.tempname() .. ".php")
+    vim.wait(200)
+  end)
   eq({}, vim.lsp.get_clients())
-  ok(not vim.fn.execute("messages"):find("E%d+:"))
+  local messages = vim.fn.execute("messages")
+  ok(not messages:find("E%d+:"), messages)
+  ok(not messages:find("stack traceback"), messages)
 end)
