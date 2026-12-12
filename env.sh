@@ -94,6 +94,11 @@ function install() {
   # config directly: on a fresh machine setup has not linked ~/.config/mise yet.
   command -v mise >/dev/null 2>&1 &&
     MISE_GLOBAL_CONFIG_FILE="${DOTFILES_HOME_DIR}/${CONFIG_DIR}/mise/config.toml" mise install
+  # Move installed Neovim plugins to the lockfile's revisions (scripts/update_pins.py
+  # keeps them two days behind upstream; a plain vim.pack.update jumps to the newest).
+  command -v nvim >/dev/null 2>&1 &&
+    XDG_CONFIG_HOME="${DOTFILES_HOME_DIR}/${CONFIG_DIR}" nvim --headless \
+      -c 'lua vim.pack.update(nil, { force = true, target = "lockfile" })' -c 'qa'
   # Skill toolchain (TLA+/Apalache/make/python3/Lean) lives in the hymme plugin's
   # flake so the agent-loop / test-design / formal-verification skills find
   # their tools on PATH; profile Name: skill-tools. python3 collides with dotfiles'
