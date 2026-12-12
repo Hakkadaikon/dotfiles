@@ -119,8 +119,10 @@ function install() {
 # keeps them two days behind upstream; a plain vim.pack.update jumps to the newest).
 function sync_plugins() {
   if command -v nvim >/dev/null 2>&1; then
+    # pcall + cquit: a Lua error would otherwise still exit 0 through qa.
     XDG_CONFIG_HOME="${DOTFILES_HOME_DIR}/${CONFIG_DIR}" nvim --headless \
-      -c 'lua vim.pack.update(nil, { force = true, target = "lockfile" })' -c 'qa'
+      -c 'lua local ok, err = pcall(vim.pack.update, nil, { force = true, target = "lockfile" }) if not ok then io.stderr:write(tostring(err) .. "\n") vim.cmd.cquit(1) end' \
+      -c 'qa'
   fi
 }
 
