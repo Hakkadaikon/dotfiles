@@ -149,11 +149,12 @@ test("explorer opens at a directory buffer's path", function()
   end)
 end)
 
-test("git buffer gets hunk keymaps", function()
+-- Creates a throwaway git repo (own identity; never touches the user's git
+-- config or hooks) with these lines committed in f.txt. Returns the file path.
+local function committed_file(lines)
   local dir = vim.fn.tempname()
   vim.fn.mkdir(dir, "p")
   local function git(...)
-    -- Throwaway identity; never touches the user's git config or hooks.
     -- stylua: ignore
     local result = vim.system({
       "git", "-C", dir,
@@ -163,11 +164,26 @@ test("git buffer gets hunk keymaps", function()
     }):wait()
     eq(0, result.code, result.stderr)
   end
-  vim.fn.writefile({ "one", "two", "three" }, dir .. "/f.txt")
+  vim.fn.writefile(lines, dir .. "/f.txt")
   git("init")
   git("add", "f.txt")
   git("commit", "-m", "c")
-  vim.cmd.edit(dir .. "/f.txt")
+  return dir .. "/f.txt"
+end
+
+-- Waits until gitsigns has attached its buffer-local maps and sees exactly
+-- this many hunks, so a navigation right after cannot race the attach.
+local function wait_for_hunks(count)
+  local buf = vim.api.nvim_get_current_buf()
+  local ready = vim.wait(3000, function()
+    return vim.fn.maparg("]c", "n", false, true).buffer == 1 and #(require("gitsigns").get_hunks(buf) or {}) == count
+  end, 50)
+  ok(ready, "gitsigns never attached with " .. count .. " hunks")
+end
+
+test("git buffer gets hunk keymaps", function()
+  local file = committed_file({ "one", "two", "three" })
+  vim.cmd.edit(file)
   vim.api.nvim_buf_set_lines(0, 0, 1, false, { "changed" })
   local function buffer_map(lhs, mode)
     return vim.fn.maparg(lhs, mode, false, true).buffer == 1
@@ -194,6 +210,47 @@ test("non-git buffer gets no hunk keymaps", function()
   vim.wait(500)
   ok(vim.fn.maparg("]c", "n", false, true).buffer ~= 1, "unexpected buffer-local ]c map")
   eq("", vim.v.errmsg)
+end)
+
+test("]c and [c move between hunks", function()
+  local file = committed_file({ "a", "b", "c", "d", "e", "f", "g", "h", "i" })
+  vim.cmd.edit(file)
+  vim.api.nvim_buf_set_lines(0, 1, 2, false, { "changed" })
+  vim.api.nvim_buf_set_lines(0, 7, 8, false, { "changed" })
+  wait_for_hunks(2)
+  vim.api.nvim_win_set_cursor(0, { 1, 0 })
+  for _, step in ipairs({ { "]c", 2 }, { "]c", 8 }, { "[c", 2 } }) do
+    feed(step[1])
+    local moved = vim.wait(3000, function()
+      return vim.fn.line(".") == step[2]
+    end, 50)
+    ok(moved, step[1] .. " did not reach line " .. step[2] .. ", cursor at " .. vim.fn.line("."))
+  end
+end)
+
+test("]c in a diff window uses the built-in diff jump", function()
+  local lines = {}
+  for i = 1, 20 do
+    lines[i] = "line " .. i
+  end
+  local file = committed_file(lines)
+  vim.cmd.edit(file)
+  vim.api.nvim_buf_set_lines(0, 17, 18, false, { "hunk at 18" })
+  wait_for_hunks(1)
+  vim.cmd.diffthis()
+  local shown = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+  shown[5] = "diff change at 5"
+  vim.cmd.vnew()
+  vim.bo.buftype = "nofile"
+  vim.api.nvim_buf_set_lines(0, 0, -1, false, shown)
+  vim.cmd.diffthis()
+  vim.cmd.wincmd("p")
+  vim.api.nvim_win_set_cursor(0, { 1, 0 })
+  feed("]c")
+  local moved = vim.wait(3000, function()
+    return vim.fn.line(".") == 5
+  end, 50)
+  ok(moved, "expected the built-in diff jump to line 5, cursor at " .. vim.fn.line("."))
 end)
 
 test("sa opens the start screen", function()
