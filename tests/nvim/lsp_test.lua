@@ -1,5 +1,6 @@
 -- LSP on the built-in API: declared servers enabled, settings preserved,
--- parsers install only with a UI attached, nothing starts without a binary.
+-- parsers install only with a UI attached, mise shims go on PATH, nothing
+-- starts without a binary.
 local servers = { "rust_analyzer", "gopls", "vimls", "lua_ls", "terraformls", "clangd", "intelephense" }
 
 for _, name in ipairs(servers) do
@@ -27,6 +28,51 @@ test("lua_ls knows the neovim runtime", function()
   eq("LuaJIT", lua.runtime.version)
   eq({ vim.env.VIMRUNTIME }, lua.workspace.library)
   eq(false, lua.workspace.checkThirdParty)
+end)
+
+-- Runs fn with env overrides (false unsets), restoring them and PATH after.
+local function with_env(env, fn)
+  local saved = { PATH = vim.env.PATH }
+  for k, v in pairs(env) do
+    saved[k] = vim.env[k] or false
+    vim.env[k] = v or nil
+  end
+  local ok_, err = pcall(fn)
+  for k, v in pairs(saved) do
+    vim.env[k] = v or nil
+  end
+  assert(ok_, err)
+end
+
+test("mise shims from MISE_DATA_DIR go on PATH exactly once", function()
+  local data = vim.fn.tempname()
+  vim.fn.mkdir(data .. "/shims", "p")
+  with_env({ MISE_DATA_DIR = data }, function()
+    local before = vim.env.PATH
+    require("my.lsp").add_mise_shims()
+    require("my.lsp").add_mise_shims()
+    eq(data .. "/shims:" .. before, vim.env.PATH)
+  end)
+  vim.fn.delete(data, "rf")
+end)
+
+test("mise shims default to XDG_DATA_HOME/mise/shims", function()
+  local xdg = vim.fn.tempname()
+  vim.fn.mkdir(xdg .. "/mise/shims", "p")
+  with_env({ MISE_DATA_DIR = false, XDG_DATA_HOME = xdg }, function()
+    local before = vim.env.PATH
+    require("my.lsp").add_mise_shims()
+    eq(xdg .. "/mise/shims:" .. before, vim.env.PATH)
+  end)
+  vim.fn.delete(xdg, "rf")
+end)
+
+test("missing mise shims leave PATH unchanged", function()
+  with_env({ MISE_DATA_DIR = vim.fn.tempname() }, function()
+    local before = vim.env.PATH
+    require("my.lsp").add_mise_shims()
+    eq(before, vim.env.PATH)
+  end)
 end)
 
 test("with a ui the parser set is requested", function()

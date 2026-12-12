@@ -11,6 +11,18 @@ mylsp.servers = {
   "intelephense",
 }
 
+--- Puts mise's shims (where the servers live) on PATH, so they are found
+--- whichever shell started Neovim. Resolves the data dir as mise does.
+function mylsp.add_mise_shims()
+  local data = vim.env.MISE_DATA_DIR
+    or vim.fs.joinpath(vim.env.XDG_DATA_HOME or vim.fs.joinpath(vim.env.HOME, ".local/share"), "mise")
+  local shims = vim.fs.joinpath(data, "shims")
+  local path = vim.env.PATH or ""
+  if vim.fn.isdirectory(shims) == 1 and not vim.tbl_contains(vim.split(path, ":", { plain = true }), shims) then
+    vim.env.PATH = shims .. ":" .. path
+  end
+end
+
 function mylsp.setup()
   vim.lsp.config("clangd", {
     cmd = {
@@ -38,6 +50,7 @@ function mylsp.setup()
       },
     },
   })
+  mylsp.add_mise_shims()
   vim.lsp.enable(mylsp.servers)
 
   vim.diagnostic.config({ virtual_text = false })
