@@ -12,6 +12,9 @@ Update Neovim nightly: nix flake update neovim-nightly-overlay && ./env.sh insta
 Update plugins:        :lua vim.pack.update()   then commit nvim-pack-lock.json
 ```
 
+After pulling, re-run `./env.sh setup` so `~/.config/nvim/nvim-pack-lock.json`
+is linked; otherwise the first start installs unpinned plugin revisions.
+
 Treesitter parsers and LSP servers install automatically on first interactive
 start (needs network). Leftovers from the old lazy.nvim setup
 (`~/.local/share/nvim/lazy/`, `~/.config/nvim/lazy-lock.json`) can be deleted.
