@@ -141,13 +141,13 @@ check "update-pins runs daily and automerges" bash -c '
   grep -q -E "gh pr merge .*--auto" $f && grep -q "gh workflow run ci.yml" $f'
 # env.sh sync-plugins with a PATH of only uname (env.sh reads it at the top) and,
 # optionally, a fake nvim that records how it was run.
-sync_plugins() { # sync_plugins <with-nvim:0|1>; prints the scratch dir
+sync_plugins() { # sync_plugins <0: no nvim, 1: nvim, 2: failing nvim>; prints the scratch dir
   local d
   d=$(mktemp -d -p "$TMP")
   mkdir -p "$d/bin"
   ln -s "$(command -v uname)" "$d/bin/uname"
-  if [ "$1" = 1 ]; then
-    printf '#!%s\necho "XDG_CONFIG_HOME=$XDG_CONFIG_HOME $*" >"%s/nvim.log"\n' "$BASH" "$d" >"$d/bin/nvim"
+  if [ "$1" != 0 ]; then # 1: a working nvim, 2: one that fails
+    printf '#!%s\necho "XDG_CONFIG_HOME=$XDG_CONFIG_HOME $*" >"%s/nvim.log"\nexit %s\n' "$BASH" "$d" "$(($1 - 1))" >"$d/bin/nvim"
     chmod +x "$d/bin/nvim"
   fi
   (cd "$REPO" && env -i PATH="$d/bin" HOME="$d" "$BASH" env.sh sync-plugins >"$d/out" 2>&1) &&
@@ -158,12 +158,19 @@ test_sync_plugins_runs_lockfile_update() {
   d=$(sync_plugins 1) && grep -q -F "XDG_CONFIG_HOME=$REPO/home/.config --headless" "$d/nvim.log" &&
     grep -q -F 'target = "lockfile"' "$d/nvim.log"
 }
+test_sync_plugins_nvim_fails() {
+  ! sync_plugins 2 >/dev/null
+}
 test_sync_plugins_without_nvim() {
   sync_plugins 0 >/dev/null
 }
 check "env.sh sync-plugins runs the lockfile update" test_sync_plugins_runs_lockfile_update
 check "env.sh sync-plugins succeeds without nvim" test_sync_plugins_without_nvim
+check "env.sh sync-plugins fails when nvim fails" test_sync_plugins_nvim_fails
+check "env.sh sync-plugins turns a Lua error into a failure" grep -q -F 'if not ok then' env.sh
 check "env.sh install syncs the plugins" bash -c 'sed -n "/^function install()/,/^}/p" env.sh | grep -q "^  sync_plugins$"'
+check "observations are saved even when moving the pins fails" bash -c '
+  grep -A1 -F -- "- name: Save the observations" .github/workflows/update-pins.yml | grep -q -F "if: \${{ !cancelled() }}"'
 check "fixup and update-pins commit nothing without a diff" bash -c '
   for f in .github/workflows/renovate-fixup.yml .github/workflows/update-pins.yml; do
     # The no-diff exit comes before the first commit in the same step.

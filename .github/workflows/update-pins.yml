@@ -48,6 +48,7 @@ jobs:
             python3 scripts/update_pins.py . "${OBSERVATIONS}"
           } | tee "${RUNNER_TEMP}/message.txt"
       - name: Save the observations
+        if: ${{ !cancelled() }} # also when moving the pins failed: today's tips are still worth keeping
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
