@@ -1,28 +1,29 @@
-# Language servers for Neovim (lua/my/lsp.lua) and CLI tools. `./env.sh install`
-# runs `mise install`; `mise upgrade` updates them.
+# Language servers for Neovim (lua/my/lsp.lua) and CLI tools, pinned so
+# Renovate bumps them (two days after release). `./env.sh install` runs
+# `mise install`.
 [tools]
-rust-analyzer = "latest"
-lua-language-server = "latest"
-terraform-ls = "latest"
-go = "latest" # the go: backend builds with it
-"go:golang.org/x/tools/gopls" = "latest"
-"npm:intelephense" = "latest"
-"npm:vim-language-server" = "latest"
-"github:clangd/clangd" = "latest"
-"npm:bash-language-server" = "latest"
-shellcheck = "latest" # bash-language-server lints with it
-"npm:typescript" = "latest"
-ty = "latest"
-ruff = "latest"
-"npm:fish-lsp" = "latest"
-marksman = "latest"
-"npm:vscode-langservers-extracted" = "latest"
-"npm:yaml-language-server" = "latest"
-tombi = "latest"
+rust-analyzer = "2026-12-07"
+lua-language-server = "3.19.2"
+terraform-ls = "0.39.1"
+go = "1.27.5" # the go: backend builds with it
+"go:golang.org/x/tools/gopls" = "0.25.0"
+"npm:intelephense" = "1.18.5"
+"npm:vim-language-server" = "2.3.1"
+"github:clangd/clangd" = "23.1.0"
+"npm:bash-language-server" = "5.8.1"
+shellcheck = "0.12.0" # bash-language-server lints with it
+"npm:typescript" = "7.0.2"
+ty = "1.4.0"
+ruff = "0.17.7"
+"npm:fish-lsp" = "1.1.5"
+marksman = "2026-02-08"
+"npm:vscode-langservers-extracted" = "4.10.0"
+"npm:yaml-language-server" = "2.0.0"
+tombi = "1.12.0"
 
 # CLI tools
-"github:raine/workmux" = "latest"
-"github:raine/git-surgeon" = "latest"
-"github:cantino/mcfly" = "latest"
-"github:alchemmist/lazy-tmux" = "latest"
-"pipx:gita" = "latest"
+"github:raine/workmux" = "0.1.286"
+"github:raine/git-surgeon" = "0.1.17"
+"github:cantino/mcfly" = "0.9.4"
+"github:alchemmist/lazy-tmux" = "0.3.8"
+"pipx:gita" = "0.16.8.2"

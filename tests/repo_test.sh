@@ -44,7 +44,7 @@ check "mise installs every enabled language server" bash -c '
   [ -n "$servers" ] && for s in $servers; do
     # nixd ships no release binaries, so the flake provides it.
     [ "$s" = nixd ] && { grep -q "pkgs.nixd$" flake.nix || exit 1; continue; }
-    [ -n "${tool[$s]:-}" ] && grep -q -F -x "${tool[$s]} = \"latest\"" home/.config/mise/config.toml || exit 1
+    [ -n "${tool[$s]:-}" ] && grep -q -E "^${tool[$s]//./\\.} = \"[^\"]+\"" home/.config/mise/config.toml || exit 1
   done'
 check "env.sh links the mise config and fish activation" bash -c '
   grep -q -F "\${CONFIG_DIR}/mise/config.toml" env.sh && grep -q -F "\${CONFIG_DIR}/fish/conf.d/mise.fish" env.sh'
