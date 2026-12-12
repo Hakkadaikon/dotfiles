@@ -121,7 +121,8 @@ def dependencies(root):
             continue
         node = nodes[node_name]
         locked, original = node.get("locked", {}), node.get("original", {})
-        if locked.get("type") == "github":
+        # An input fixed to a rev in flake.nix is pinned on purpose.
+        if locked.get("type") == "github" and "rev" not in original:
             repo = f"{original['owner']}/{original['repo']}"
             deps.append(("flake", name, repo, original.get("ref"), locked["rev"]))
     return deps
@@ -157,10 +158,21 @@ def main(root, observations_path, now=None, ls=git_ls_remote, compare=github_com
         target = chosen.get(key(repo, ref))
         if not target or target == rev:
             continue
+        today = tips.get(key(repo, ref))
+        if today is None:
+            continue  # warned above; cannot tell whether target was withdrawn
         try:
             status = compare(repo, rev, target)
+            # A tip force-pushed away upstream is no longer reachable from today's tip.
+            still_there = target == today or compare(repo, target, today) == "ahead"
         except ApiError as e:
             warn(f"cannot compare {name}: {e}")
+            continue
+        if not still_there:
+            warn(f"skip {name}: {target[:7]} was withdrawn from {key(repo, ref)}")
+            continue
+        if status == "diverged":
+            warn(f"stuck {name}: {target[:7]} diverged from the locked {rev[:7]}; update it by hand")
             continue
         if status != "ahead":
             print(f"keep {name}: {target[:7]} is {status} of {rev[:7]}", file=sys.stderr)

@@ -202,7 +202,7 @@ class MainTest(unittest.TestCase):
         self.repo = Repo(plugins=plugins, observations=[{"time": ago(days=3), "tips": {"o/gone@HEAD": "g1", "o/bad@HEAD": "bad1", "o/ok@HEAD": "ok1"}}])
         # o/gone no longer answers ls-remote; o/bad's compare fails (its locked rev was force-pushed away).
         self.assertEqual(0, self.repo.main({"o/bad@HEAD": "bad2", "o/ok@HEAD": "ok2"}, {("o/bad", "bad0", "bad1"): "error"}))
-        self.assertEqual(["bad0", "g1", "ok1"], [p["rev"] for _, p in sorted(self.repo.plugins().items())])
+        self.assertEqual(["bad0", "gone0", "ok1"], [p["rev"] for _, p in sorted(self.repo.plugins().items())])
 
     def test_all_lookups_failing_exits_nonzero_and_writes_nothing(self):
         self.repo = Repo(
@@ -212,6 +212,37 @@ class MainTest(unittest.TestCase):
         pack, obs = self.repo.pack.read_text(), self.repo.obs.read_text()
         self.assertNotEqual(0, self.repo.main({}))
         self.assertEqual((pack, obs), (self.repo.pack.read_text(), self.repo.obs.read_text()))
+
+
+class WithdrawnTest(unittest.TestCase):
+    def tearDown(self):
+        self.repo.close()
+
+    def test_tips_withdrawn_upstream_are_not_pinned(self):
+        plugins = {n: {"rev": f"{n}0", "src": f"https://github.com/o/{n}"} for n in ("kept", "pulled", "unseen")}
+        observed = {"o/kept@HEAD": "kept1", "o/pulled@HEAD": "pulled1", "o/unseen@HEAD": "unseen1"}
+        self.repo = Repo(plugins=plugins, observations=[{"time": ago(days=3), "tips": observed}])
+        # pulled1 was force-pushed away: today's tip no longer contains it. o/unseen cannot be observed today.
+        self.repo.main({"o/kept@HEAD": "kept2", "o/pulled@HEAD": "pulled2"}, {("o/pulled", "pulled1", "pulled2"): "diverged"})
+        self.assertEqual(["kept1", "pulled0", "unseen0"], [p["rev"] for _, p in sorted(self.repo.plugins().items())])
+
+    def test_diverged_pin_raises_a_warning(self):
+        self.repo = Repo(
+            plugins={"a": {"rev": "a0", "src": "https://github.com/o/a"}},
+            observations=[{"time": ago(days=3), "tips": {"o/a@HEAD": "a1"}}],
+        )
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            pins.main(str(self.repo.root), str(self.repo.obs), NOW, lambda r, ref: "a1",
+                      lambda r, b, h: "diverged" if b == "a0" else "identical", self.repo.runs.append)
+        self.assertIn("::warning::", err.getvalue())
+
+    def test_flake_skips_rev_pinned_inputs(self):
+        node = _gh_node("o", "u", "u0")
+        node["original"]["rev"] = "u0"
+        self.repo = Repo(flake_nodes={"u": node}, flake_inputs={"u": "u"})
+        self.repo.main({})
+        self.assertEqual([], self.repo.ls_calls)
 
 
 class LookupTest(unittest.TestCase):
