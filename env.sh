@@ -36,8 +36,9 @@ FILES=(
 )
 
 function usage() {
-  echo "usage : ${MYNAME} [install|cleanup|setup|mcp|check]"
+  echo "usage : ${MYNAME} [install|sync-plugins|cleanup|setup|mcp|check]"
   echo "  install : install dependencies"
+  echo "  sync-plugins : move Neovim plugins to the lockfile's revisions"
   echo "  cleanup : remove symlinks"
   echo "  setup   : create symlinks"
   echo "  mcp     : register user-scope MCP servers"
@@ -94,11 +95,7 @@ function install() {
   # config directly: on a fresh machine setup has not linked ~/.config/mise yet.
   command -v mise >/dev/null 2>&1 &&
     MISE_GLOBAL_CONFIG_FILE="${DOTFILES_HOME_DIR}/${CONFIG_DIR}/mise/config.toml" mise install
-  # Move installed Neovim plugins to the lockfile's revisions (scripts/update_pins.py
-  # keeps them two days behind upstream; a plain vim.pack.update jumps to the newest).
-  command -v nvim >/dev/null 2>&1 &&
-    XDG_CONFIG_HOME="${DOTFILES_HOME_DIR}/${CONFIG_DIR}" nvim --headless \
-      -c 'lua vim.pack.update(nil, { force = true, target = "lockfile" })' -c 'qa'
+  sync_plugins
   # Skill toolchain (TLA+/Apalache/make/python3/Lean) lives in the hymme plugin's
   # flake so the agent-loop / test-design / formal-verification skills find
   # their tools on PATH; profile Name: skill-tools. python3 collides with dotfiles'
@@ -116,6 +113,15 @@ function install() {
   fi
   # Lean 4 本体は elan が別管理。hymme tools の elan で stable toolchain を入れる(冪等)。
   command -v elan >/dev/null 2>&1 && elan default stable
+}
+
+# Moves installed Neovim plugins to the lockfile's revisions (scripts/update_pins.py
+# keeps them two days behind upstream; a plain vim.pack.update jumps to the newest).
+function sync_plugins() {
+  if command -v nvim >/dev/null 2>&1; then
+    XDG_CONFIG_HOME="${DOTFILES_HOME_DIR}/${CONFIG_DIR}" nvim --headless \
+      -c 'lua vim.pack.update(nil, { force = true, target = "lockfile" })' -c 'qa'
+  fi
 }
 
 function setup() {
@@ -187,6 +193,9 @@ fi
 case ${1} in
 "install")
   install
+  ;;
+"sync-plugins")
+  sync_plugins
   ;;
 "cleanup")
   cleanup
