@@ -22,6 +22,7 @@ FILES=(
   "${CONFIG_DIR}/fish/conf.d/ssh-agent.fish"
   "${CONFIG_DIR}/fish/conf.d/mise.fish"
   "${CONFIG_DIR}/mise/config.toml"
+  "${CONFIG_DIR}/lazy-tmux/lazy-tmux.toml"
   "${CONFIG_DIR}/fish/functions"
   "${CONFIG_DIR}/loopeng"
   "${CONFIG_DIR}/git/hooks"
