@@ -104,7 +104,9 @@ import json
 c = json.load(open("renovate.json"))
 assert c["minimumReleaseAge"] == "2 days"
 assert c["automerge"] is True and c.get("platformAutomerge", True) is True
-assert c.get("minimumReleaseAgeBehaviour", "timestamp-required") == "timestamp-required"'
+assert c.get("minimumReleaseAgeBehaviour", "timestamp-required") == "timestamp-required"
+# Renovate branches get no CI before their PR exists; "not-pending" would hold PRs ~25h.
+assert c.get("prCreation", "immediate") == "immediate"'
 check "renovate leaves timestamp-less git pins to update-pins" python3 -c '
 import json
 c = json.load(open("renovate.json"))
@@ -129,14 +131,39 @@ check "every action is pinned to a commit" bash -c '
 check "renovate PRs get their hashes fixed and tested" bash -c '
   f=.github/workflows/renovate-fixup.yml
   grep -q "startsWith(github.head_ref, '\''renovate/'\'')" $f &&
-  grep -q "nix/update-mise.sh" $f && grep -q "nix/update-context-mode.sh" $f &&
+  grep -q "nix/update-mise.sh \"\${version}\"" $f && grep -q -F "[ -n \"\${version}\" ]" $f &&
+  grep -q "nix/update-context-mode.sh" $f &&
   grep -q "gh workflow run ci.yml" $f'
 check "update-pins runs daily and automerges" bash -c '
   f=.github/workflows/update-pins.yml
-  grep -q "^  schedule:" $f && grep -q "scripts/update_pins.py" $f &&
+  grep -q "^  schedule:" $f && grep -q -F "scripts/update_pins.py . \"\${OBSERVATIONS}\"" $f &&
+  grep -q "pins-observed:observations.json" $f && grep -q "refs/heads/pins-observed" $f &&
   grep -q -E "gh pr merge .*--auto" $f && grep -q "gh workflow run ci.yml" $f'
-check "env.sh syncs plugins to the lockfile" bash -c '
-  grep -A3 -F "command -v nvim" env.sh | grep -q -F "target = \"lockfile\""'
+# env.sh sync-plugins with a PATH of only uname (env.sh reads it at the top) and,
+# optionally, a fake nvim that records how it was run.
+sync_plugins() { # sync_plugins <with-nvim:0|1>; prints the scratch dir
+  local d
+  d=$(mktemp -d -p "$TMP")
+  mkdir -p "$d/bin"
+  ln -s "$(command -v uname)" "$d/bin/uname"
+  if [ "$1" = 1 ]; then
+    printf '#!%s\necho "XDG_CONFIG_HOME=$XDG_CONFIG_HOME $*" >"%s/nvim.log"\n' "$BASH" "$d" >"$d/bin/nvim"
+    chmod +x "$d/bin/nvim"
+  fi
+  (cd "$REPO" && env -i PATH="$d/bin" HOME="$d" "$BASH" env.sh sync-plugins >"$d/out" 2>&1) &&
+    ! grep -q usage "$d/out" && echo "$d"
+}
+test_sync_plugins_runs_lockfile_update() {
+  local d
+  d=$(sync_plugins 1) && grep -q -F "XDG_CONFIG_HOME=$REPO/home/.config --headless" "$d/nvim.log" &&
+    grep -q -F 'target = "lockfile"' "$d/nvim.log"
+}
+test_sync_plugins_without_nvim() {
+  sync_plugins 0 >/dev/null
+}
+check "env.sh sync-plugins runs the lockfile update" test_sync_plugins_runs_lockfile_update
+check "env.sh sync-plugins succeeds without nvim" test_sync_plugins_without_nvim
+check "env.sh install syncs the plugins" bash -c 'sed -n "/^function install()/,/^}/p" env.sh | grep -q "^  sync_plugins$"'
 check "fixup and update-pins commit nothing without a diff" bash -c '
   for f in .github/workflows/renovate-fixup.yml .github/workflows/update-pins.yml; do
     # The no-diff exit comes before the first commit in the same step.

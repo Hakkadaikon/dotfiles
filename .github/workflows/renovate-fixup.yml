@@ -27,7 +27,10 @@ jobs:
           ref: ${{ github.head_ref }}
       - name: Recompute the hashes for the bumped versions
         run: |
-          nix/update-mise.sh "$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' nix/mise.json)"
+          version=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' nix/mise.json)
+          # An empty version would make update-mise.sh fetch the latest, skipping the wait.
+          [ -n "${version}" ]
+          nix/update-mise.sh "${version}"
           nix/update-context-mode.sh
       - name: Commit the hashes and test them
         env:

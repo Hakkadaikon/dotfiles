@@ -58,12 +58,13 @@ open a new shell afterward and run it again to install the tools.
 Every dependency is pinned and moved forward automatically. Each update waits
 two days after its release (most supply-chain attacks are pulled by then),
 then merges itself once CI passes. After a merge, `git pull && ./env.sh install`
-applies it (install also moves Neovim plugins to the lockfile's revisions).
+applies it; `./env.sh sync-plugins` alone moves Neovim plugins to the lockfile's
+revisions.
 
 | What | Updated by |
 |---|---|
 | mise tools, the mise binary (`nix/mise.json`), context-mode, GitHub Actions | Renovate (`renovate.json`, `minimumReleaseAge: 2 days`); `renovate-fixup.yml` recomputes the Nix hashes |
-| `flake.lock`, `nvim-pack-lock.json` | `update-pins.yml` daily: `scripts/update_pins.py` picks the newest commit at least two days old (git commits have no release dates Renovate could wait on) |
+| `flake.lock`, `nvim-pack-lock.json` | `update-pins.yml` daily: `scripts/update_pins.py` records each branch tip (on the `pins-observed` branch) and moves the pins to the tips it saw two days earlier. Commit dates are not used: the pusher sets them, and an old commit merged today carries its old date |
 
 CI (`ci.yml`) builds `.#tools` and runs `./test.sh --clean`. For automerge to
 wait for it, the GitHub repository needs:

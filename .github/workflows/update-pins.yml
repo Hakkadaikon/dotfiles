@@ -1,8 +1,9 @@
 name: update-pins
 
-# flake.lock and nvim-pack-lock.json pin git commits, which have no release
-# timestamps for Renovate's two-day wait. Move them to the newest commit that is
-# at least two days old, and automerge once CI passes.
+# flake.lock and nvim-pack-lock.json pin git commits, which have no trustworthy
+# release timestamps for Renovate's two-day wait. Every run records each
+# branch's tip on the pins-observed branch, moves the pins to the tips recorded
+# two days earlier, and automerges once CI passes.
 on:
   schedule:
     - cron: "0 18 * * *" # 03:00 JST
@@ -29,30 +30,46 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
-      - name: Move the pins to commits at least two days old
+      - name: Load the tips observed on earlier runs
+        run: |
+          echo "OBSERVATIONS=${RUNNER_TEMP}/observations.json" >>"${GITHUB_ENV}"
+          if git fetch origin pins-observed:refs/remotes/origin/pins-observed; then
+            git show origin/pins-observed:observations.json >"${RUNNER_TEMP}/observations.json"
+          else
+            echo '[]' >"${RUNNER_TEMP}/observations.json" # first run
+          fi
+      - name: Observe today's tips and move the pins to those seen two days ago
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           {
-            echo 'chore(deps): move git pins to commits at least two days old'
+            echo 'chore(deps): move git pins to tips observed two days ago'
             echo
-            python3 scripts/update_pins.py
+            python3 scripts/update_pins.py . "${OBSERVATIONS}"
           } | tee "${RUNNER_TEMP}/message.txt"
+      - name: Save the observations
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # A one-file commit on its own branch, built without touching the checkout.
+          blob=$(git hash-object -w "${OBSERVATIONS}")
+          tree=$(printf '100644 blob %s\tobservations.json\n' "${blob}" | git mktree)
+          parent=$(git rev-parse -q --verify origin/pins-observed || true)
+          commit=$(git commit-tree "${tree}" ${parent:+-p "${parent}"} -m 'observe branch tips')
+          git push origin "${commit}:refs/heads/pins-observed"
       - name: Open or refresh the PR, automerge it, test it
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if git diff --quiet; then exit 0; fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -C "${BRANCH}"
           git commit -a -F "${RUNNER_TEMP}/message.txt"
-          # Replace yesterday's branch only if it is still what we last pushed.
+          # Only this workflow pushes the branch; the lease just guards a race with a manual push.
           remote=$(git ls-remote origin "refs/heads/${BRANCH}" | cut -f1)
           git push --force-with-lease="${BRANCH}:${remote}" origin "${BRANCH}"
           if [ "$(gh pr view "${BRANCH}" --json state --jq .state 2>/dev/null)" != OPEN ]; then
             gh pr create --base master --head "${BRANCH}" \
-              --title 'chore(deps): move git pins to commits at least two days old' \
+              --title 'chore(deps): move git pins to tips observed two days ago' \
               --body-file "${RUNNER_TEMP}/message.txt"
           fi
           gh pr merge "${BRANCH}" --auto --squash
