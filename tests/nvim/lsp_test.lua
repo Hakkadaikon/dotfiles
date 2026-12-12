@@ -30,6 +30,47 @@ test("lua_ls knows the neovim runtime", function()
   eq(false, lua.workspace.checkThirdParty)
 end)
 
+-- Asks lua_ls's root_dir for a file without opening it (opening would start
+-- the server); returns the root it reports, or nil when it reports none.
+local function lua_ls_root(path)
+  local buf = vim.api.nvim_create_buf(false, true)
+  vim.api.nvim_buf_set_name(buf, path)
+  local root
+  vim.lsp.config.lua_ls.root_dir(buf, function(dir)
+    root = dir
+  end)
+  vim.api.nvim_buf_delete(buf, { force = true })
+  return root
+end
+
+test("lua_ls roots a symlinked file at the linked repo", function()
+  local base = vim.fn.tempname()
+  vim.fn.mkdir(base .. "/repo/.git", "p")
+  vim.fn.mkdir(base .. "/repo/conf", "p")
+  vim.fn.writefile({}, base .. "/repo/conf/init.lua")
+  vim.uv.fs_symlink(base .. "/repo/conf", base .. "/link")
+  eq(vim.uv.fs_realpath(base .. "/repo"), lua_ls_root(base .. "/link/init.lua"))
+end)
+
+test("lua_ls falls back to the file's directory", function()
+  local dir = vim.fn.tempname()
+  vim.fn.mkdir(dir, "p")
+  vim.fn.writefile({}, dir .. "/a.lua")
+  eq(vim.uv.fs_realpath(dir), lua_ls_root(dir .. "/a.lua"))
+end)
+
+test("lua_ls never roots at the home directory", function()
+  local home = vim.fn.tempname()
+  vim.fn.mkdir(home, "p")
+  vim.fn.writefile({}, home .. "/a.lua")
+  local saved = vim.env.HOME
+  vim.env.HOME = vim.uv.fs_realpath(home)
+  local ok_, root = pcall(lua_ls_root, home .. "/a.lua")
+  vim.env.HOME = saved
+  ok(ok_, root)
+  eq(nil, root)
+end)
+
 -- Runs fn with env overrides (false unsets), restoring them and PATH after.
 local function with_env(env, fn)
   local saved = { PATH = vim.env.PATH }

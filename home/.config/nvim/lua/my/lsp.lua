@@ -42,7 +42,21 @@ function mylsp.setup()
     },
   })
   -- Neovim's runtime as the library, so `vim` is a known global.
+  local lua_markers = vim.lsp.config.lua_ls.root_markers
   vim.lsp.config("lua_ls", {
+    -- lua_ls publishes no diagnostics without a root. Resolve symlinks first
+    -- (~/.config/nvim links into this repo), else use the file's directory,
+    -- but never $HOME: lua_ls would scan all of it.
+    root_dir = function(bufnr, on_dir)
+      local path = vim.uv.fs_realpath(vim.api.nvim_buf_get_name(bufnr))
+      if not path then
+        return
+      end
+      local root = vim.fs.root(path, lua_markers) or vim.fs.dirname(path)
+      if root ~= vim.uv.fs_realpath(vim.env.HOME or "") then
+        on_dir(root)
+      end
+    end,
     settings = {
       Lua = {
         runtime = { version = "LuaJIT" },
