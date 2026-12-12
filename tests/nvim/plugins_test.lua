@@ -28,6 +28,9 @@ test("startup snapshot runs before the runner's cleanup", function()
   eq(false, startup_modifiable)
 end)
 
+-- With copilot disabled and no server attaching, this no longer exercises the
+-- vim.uri_from_bufnr shim; the direct assertion lives in
+-- `the vim.uri_from_bufnr alias plugins call records no deprecation`.
 test("opening a file raises no deprecation warning", function()
   local before = #deprecations
   local with_git_only_path = dofile("tests/nvim/fixtures/git_only_path.lua")
