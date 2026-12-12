@@ -23,6 +23,7 @@
         config.allowUnfreePredicate = pkg: pkgs.lib.getName pkg == "context-mode";
       };
       context-mode = pkgs.callPackage ./nix/context-mode { };
+      mise = pkgs.callPackage ./nix/mise.nix { };
       neovim = neovim-nightly-overlay.packages.${system}.default;
 
       # loop-engineering / test-design / formal-verification skills (and their
@@ -43,6 +44,7 @@
         pkgs.socat
         pkgs.keychain
         context-mode
+        mise
         pkgs.gitleaks
       ]
       # bubblewrap is Linux-only (namespaces); macOS sandboxing uses seatbelt.
