@@ -157,6 +157,8 @@ test("lockfile symlink survives a lock write", function()
   local result = vim
     .system({
       vim.v.progpath,
+      "--cmd",
+      "luafile " .. repo .. "/tests/nvim/pre.lua", -- guards against server spawns
       "--headless",
       "-u",
       cfg .. "/init.lua",

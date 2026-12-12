@@ -26,3 +26,15 @@ rpc.start = function(cmd, ...)
   table.insert(_G.lsp_spawns, table.concat(cmd, " "))
   return orig_rpc_start(cmd, ...)
 end
+
+-- Child processes (the harness `child()`, vim.system children) load this file
+-- too and must fail loudly on a spawn. The main runner is unaffected: its
+-- os.exit() skips VimLeavePre, and it reports `lsp_spawns` as a result line.
+vim.api.nvim_create_autocmd("VimLeavePre", {
+  callback = function()
+    if #_G.lsp_spawns > 0 then
+      io.stderr:write("external language server was started: " .. table.concat(_G.lsp_spawns, ", ") .. "\n")
+      os.exit(1)
+    end
+  end,
+})

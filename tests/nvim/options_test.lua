@@ -28,6 +28,8 @@ test("option updatetime is 500", function()
   local r = vim
     .system({
       vim.v.progpath,
+      "--cmd",
+      "luafile tests/nvim/pre.lua", -- guards the child against server spawns
       "--headless",
       "-u",
       vim.fn.stdpath("config") .. "/init.lua",

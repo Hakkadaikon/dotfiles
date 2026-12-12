@@ -14,3 +14,8 @@ test("tests load the config from the repository", function()
   local src = debug.getinfo(require("my.init").setup, "S").source
   ok(src:find(repo .. "/home/.config/nvim/lua/my/", 1, true), src)
 end)
+test("a child that spawns a language server process fails", function()
+  local run_ok, err = pcall(child, {}, "tests/nvim/fixtures/spawn_server.lua")
+  ok(not run_ok, "child exited zero despite spawning a server process")
+  ok(tostring(err):find("external language server was started", 1, true), tostring(err))
+end)

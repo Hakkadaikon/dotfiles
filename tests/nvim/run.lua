@@ -36,7 +36,8 @@ function _G.feed(keys)
 end
 
 function _G.child(cmd_files, script)
-  local cmd = { vim.v.progpath }
+  -- pre.lua first, so every child is guarded against server spawns too.
+  local cmd = { vim.v.progpath, "--cmd", "luafile tests/nvim/pre.lua" }
   for _, f in ipairs(cmd_files) do
     table.insert(cmd, "--cmd")
     table.insert(cmd, "luafile " .. f)
