@@ -1,6 +1,6 @@
 -- Dependency-free test runner. Loaded with `-l tests/nvim/run.lua <dir>`
--- after the config, so VimEnter has already fired (see the test harness
--- contract in .superpowers/sdd/2026-12-11-nvim-modernize/common.md).
+-- after the config, so VimEnter has already fired (see "Test harness
+-- contract" in docs/superpowers/plans/2026-12-11-nvim-modernize.md).
 local dir = _G.arg[1]
 
 _G.repo = vim.fn.getcwd()
@@ -80,8 +80,9 @@ end
 -- is set by the config, so editing a file moves cwd even on a failing test).
 local function cleanup()
   vim.cmd("stopinsert")
-  vim.cmd("tabonly")
-  vim.cmd("only")
+  -- silent: both report "Already only one tab page/window" otherwise.
+  vim.cmd("silent tabonly")
+  vim.cmd("silent only")
   vim.cmd("enew")
   local keep = vim.api.nvim_get_current_buf()
   for _, buf in ipairs(vim.api.nvim_list_bufs()) do
