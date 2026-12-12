@@ -8,6 +8,13 @@ fail=0
 NVIM="$(nix build .#neovim --no-link --print-out-paths)/bin/nvim"
 T="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles-nvim-test"
 
+# macOS has no `timeout` (coreutils installs it as `gtimeout`); without
+# either, run the command with no time limit.
+TIMEOUT_BIN=$(command -v timeout || command -v gtimeout || true)
+with_timeout() {
+  if [ -n "$TIMEOUT_BIN" ]; then "$TIMEOUT_BIN" "$@"; else shift; "$@"; fi
+}
+
 # Runs the runner against a fixture dir with -u NONE, so these do not depend
 # on plugins or the real config.
 run_fixture() {
@@ -39,7 +46,7 @@ assert_case() {
 # before anything else that starts the real config, so it really is the cold
 # start; the outer Neovim stage then reuses the installed plugins.
 if [ -n "${DOTFILES_TEST_COLD:-}" ]; then
-  out=$(DOTFILES_TEST_SH_NESTED=1 timeout 600 ./test.sh </dev/null 2>&1); rc=$?
+  out=$(DOTFILES_TEST_SH_NESTED=1 with_timeout 600 ./test.sh </dev/null 2>&1); rc=$?
   assert_case "cold start installs plugins without prompting" 0 "$out" "$rc"
 else
   echo "skip - cold start installs plugins without prompting"
@@ -57,7 +64,7 @@ ln -s "$PWD/home/.config/nvim/lua" "$tmpdir/cfg/nvim/lua"
   cp home/.config/nvim/nvim-pack-lock.json "$tmpdir/cfg/nvim/nvim-pack-lock.json"
 lock_before=$(git status --porcelain home/.config/nvim/nvim-pack-lock.json)
 out=$(XDG_CONFIG_HOME="$tmpdir/cfg" XDG_DATA_HOME="$tmpdir/data" XDG_STATE_HOME="$tmpdir/state" \
-  XDG_CACHE_HOME="$tmpdir/cache" GIT_ALLOW_PROTOCOL=none timeout 120 \
+  XDG_CACHE_HOME="$tmpdir/cache" GIT_ALLOW_PROTOCOL=none with_timeout 120 \
   "$NVIM" --cmd "luafile tests/nvim/pre.lua" -u "$tmpdir/cfg/nvim/init.lua" --headless \
   -l tests/nvim/run.lua tests/nvim 2>&1); rc=$?
 lock_after=$(git status --porcelain home/.config/nvim/nvim-pack-lock.json)
@@ -86,7 +93,8 @@ printf 'error("old lazy loaded")\n' >"$datadir/nvim/lazy/lazy.nvim/lua/lazy/init
 # A symlink of the already-installed site dir, so vim.pack sees every plugin
 # already there and never touches the network or the lockfile.
 ln -s "$T/data/nvim/site" "$datadir/nvim/site"
-script=$(mktemp "${TMPDIR:-/tmp}/nvim-leftover-lazy-script.XXXXXX.lua")
+# No .lua suffix: BSD mktemp needs the X's last, and -l loads any extension.
+script=$(mktemp "${TMPDIR:-/tmp}/nvim-leftover-lazy-script.XXXXXX")
 cat >"$script" <<'LUA'
 local has_lazy = false
 for _, p in ipairs(vim.opt.rtp:get()) do
@@ -100,7 +108,7 @@ io.write("HASLAZY=" .. tostring(has_lazy) .. "\n")
 LUA
 lock_before=$(git status --porcelain home/.config/nvim/nvim-pack-lock.json)
 out=$(XDG_CONFIG_HOME="$tmpdir" XDG_DATA_HOME="$datadir" XDG_STATE_HOME="$T/state" XDG_CACHE_HOME="$T/cache" \
-  timeout 60 "$NVIM" --cmd "luafile tests/nvim/pre.lua" -u "$tmpdir/nvim/init.lua" --headless \
+  with_timeout 60 "$NVIM" --cmd "luafile tests/nvim/pre.lua" -u "$tmpdir/nvim/init.lua" --headless \
   -l "$script" 2>&1); rc=$?
 lock_after=$(git status --porcelain home/.config/nvim/nvim-pack-lock.json)
 rm -rf "$tmpdir" "$datadir" "$script"
