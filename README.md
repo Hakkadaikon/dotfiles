@@ -15,13 +15,19 @@ Update plugins:        :lua vim.pack.update()   then commit nvim-pack-lock.json
 After pulling, re-run `./env.sh setup` so `~/.config/nvim/nvim-pack-lock.json`
 is linked; otherwise the first start installs unpinned plugin revisions.
 
-Treesitter parsers and LSP servers install automatically on first interactive
-start (needs network). Leftovers from the old lazy.nvim setup
+Treesitter parsers install automatically on first interactive start (needs
+network). Leftovers from the old lazy.nvim setup
 (`~/.local/share/nvim/lazy/`, `~/.config/nvim/lazy-lock.json`) can be deleted.
+
+LSP servers come from mise (`~/.config/mise/config.toml`), installed by
+`./env.sh install`; update them with `mise upgrade`.
+mise itself comes from the flake; update it with `nix/update-mise.sh && ./env.sh install`.
+The old mason directory `~/.local/share/nvim/mason/` can be deleted (and the
+plugins with `:lua vim.pack.del({ "mason.nvim", "mason-lspconfig.nvim" })`).
 
 ## Usage
 ### Install dependencies
-Tools (neovim, wezterm, stylua, shfmt) are installed via Nix from `flake.nix`.
+Tools (neovim, wezterm, stylua, shfmt, mise) are installed via Nix from `flake.nix`.
 The first run installs Nix itself with the
 [Determinate Systems installer](https://github.com/DeterminateSystems/nix-installer);
 open a new shell afterward and run it again to install the tools.
