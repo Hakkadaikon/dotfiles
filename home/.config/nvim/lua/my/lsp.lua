@@ -10,6 +10,15 @@ mylsp.servers = {
   "clangd",
   "intelephense",
   "bashls",
+  "tsc", -- TypeScript 7's native server; prefers the project's own tsc >= 7
+  "ty",
+  "ruff",
+  "nixd",
+  "fish_lsp",
+  "marksman",
+  "jsonls",
+  "yamlls",
+  "tombi",
 }
 
 --- Puts mise's shims (where the servers live) on PATH, so they are found

@@ -37,9 +37,13 @@ check "mise installs every enabled language server" bash -c '
     [rust_analyzer]=rust-analyzer [gopls]="\"go:golang.org/x/tools/gopls\"" [vimls]="\"npm:vim-language-server\""
     [lua_ls]=lua-language-server [terraformls]=terraform-ls [clangd]="\"github:clangd/clangd\""
     [intelephense]="\"npm:intelephense\"" [bashls]="\"npm:bash-language-server\""
+    [tsc]="\"npm:typescript\"" [ty]=ty [ruff]=ruff [fish_lsp]="\"npm:fish-lsp\"" [marksman]=marksman
+    [jsonls]="\"npm:vscode-langservers-extracted\"" [yamlls]="\"npm:yaml-language-server\"" [tombi]=tombi
   )
   servers=$(sed -n "/^mylsp.servers = {/,/^}/p" home/.config/nvim/lua/my/lsp.lua | grep -o "\"[a-z_]*\"" | tr -d "\"")
   [ -n "$servers" ] && for s in $servers; do
+    # nixd ships no release binaries, so the flake provides it.
+    [ "$s" = nixd ] && { grep -q "pkgs.nixd$" flake.nix || exit 1; continue; }
     [ -n "${tool[$s]:-}" ] && grep -q -F -x "${tool[$s]} = \"latest\"" home/.config/mise/config.toml || exit 1
   done'
 check "env.sh links the mise config and fish activation" bash -c '

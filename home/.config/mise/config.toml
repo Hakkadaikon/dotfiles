@@ -11,6 +11,14 @@ go = "latest" # the go: backend builds with it
 "github:clangd/clangd" = "latest"
 "npm:bash-language-server" = "latest"
 shellcheck = "latest" # bash-language-server lints with it
+"npm:typescript" = "latest"
+ty = "latest"
+ruff = "latest"
+"npm:fish-lsp" = "latest"
+marksman = "latest"
+"npm:vscode-langservers-extracted" = "latest"
+"npm:yaml-language-server" = "latest"
+tombi = "latest"
 
 # CLI tools
 "github:raine/workmux" = "latest"
