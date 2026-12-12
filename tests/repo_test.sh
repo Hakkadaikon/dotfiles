@@ -36,7 +36,7 @@ check "mise installs every enabled language server" bash -c '
   declare -A tool=(
     [rust_analyzer]=rust-analyzer [gopls]="\"go:golang.org/x/tools/gopls\"" [vimls]="\"npm:vim-language-server\""
     [lua_ls]=lua-language-server [terraformls]=terraform-ls [clangd]="\"github:clangd/clangd\""
-    [intelephense]="\"npm:intelephense\""
+    [intelephense]="\"npm:intelephense\"" [bashls]="\"npm:bash-language-server\""
   )
   servers=$(sed -n "/^mylsp.servers = {/,/^}/p" home/.config/nvim/lua/my/lsp.lua | grep -o "\"[a-z_]*\"" | tr -d "\"")
   [ -n "$servers" ] && for s in $servers; do

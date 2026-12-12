@@ -1,7 +1,7 @@
 -- LSP on the built-in API: declared servers enabled, settings preserved,
 -- parsers install only with a UI attached, mise shims go on PATH, nothing
 -- starts without a binary.
-local servers = { "rust_analyzer", "gopls", "vimls", "lua_ls", "terraformls", "clangd", "intelephense" }
+local servers = { "rust_analyzer", "gopls", "vimls", "lua_ls", "terraformls", "clangd", "intelephense", "bashls" }
 
 for _, name in ipairs(servers) do
   test("lsp server " .. name .. " is enabled", function()

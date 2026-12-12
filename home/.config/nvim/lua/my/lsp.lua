@@ -9,6 +9,7 @@ mylsp.servers = {
   "terraformls",
   "clangd",
   "intelephense",
+  "bashls",
 }
 
 --- Puts mise's shims (where the servers live) on PATH, so they are found

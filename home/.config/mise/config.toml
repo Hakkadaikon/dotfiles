@@ -9,6 +9,8 @@ go = "latest" # the go: backend builds with it
 "npm:intelephense" = "latest"
 "npm:vim-language-server" = "latest"
 "github:clangd/clangd" = "latest"
+"npm:bash-language-server" = "latest"
+shellcheck = "latest" # bash-language-server lints with it
 
 # CLI tools
 "github:raine/workmux" = "latest"
