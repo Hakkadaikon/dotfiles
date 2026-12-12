@@ -44,6 +44,9 @@ check "mise installs every enabled language server" bash -c '
   done'
 check "env.sh links the mise config and fish activation" bash -c '
   grep -q -F "\${CONFIG_DIR}/mise/config.toml" env.sh && grep -q -F "\${CONFIG_DIR}/fish/conf.d/mise.fish" env.sh'
+# install runs before setup links ~/.config/mise, so it must read the repo's file.
+check "env.sh installs mise tools from the repo config" \
+  grep -q -F 'MISE_GLOBAL_CONFIG_FILE="${DOTFILES_HOME_DIR}/${CONFIG_DIR}/mise/config.toml" mise install' env.sh
 
 check "format.sh covers the tests" grep -q -E 'find .*tests' format.sh
 

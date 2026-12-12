@@ -91,8 +91,10 @@ function install() {
   fi
   # dotfiles tools (neovim/wezterm/stylua/shfmt/fish/bubblewrap/socat); profile Name: tools.
   _profile_ensure tools "${DOTFILES_DIR}#tools"
-  # Language servers for Neovim, from ~/.config/mise/config.toml (mise comes from the tools above).
-  command -v mise >/dev/null 2>&1 && mise install
+  # Language servers for Neovim (mise comes from the tools above). Read the repo's
+  # config directly: on a fresh machine setup has not linked ~/.config/mise yet.
+  command -v mise >/dev/null 2>&1 &&
+    MISE_GLOBAL_CONFIG_FILE="${DOTFILES_HOME_DIR}/${CONFIG_DIR}/mise/config.toml" mise install
   # Skill toolchain (TLA+/Apalache/make/python3/Lean) lives in the hymme plugin's
   # flake so the loop-engineering / test-design / formal-verification skills find
   # their tools on PATH; profile Name: skill-tools. python3 collides with dotfiles'
