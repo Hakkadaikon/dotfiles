@@ -25,15 +25,15 @@ test("tf files are detected as terraform", function()
   eq("terraform", vim.filetype.match({ filename = "main.tf" }))
 end)
 
-test("treesitter starts for a filetype with a parser", function()
+test("treesitter highlighting stays off for a filetype with a parser", function()
   -- A made-up filetype backed by the bundled lua parser: no runtime ftplugin
-  -- starts treesitter for it, so only the config's FileType autocmd can (the
-  -- bundled ftplugin/lua.lua would mask the autocmd for a plain .lua file).
+  -- starts treesitter for it, so only the config could (the bundled
+  -- ftplugin/lua.lua starts it on its own for a plain .lua file).
   -- register() has no undo, so the name is unique to this test.
   vim.treesitter.language.register("lua", "myedittest")
   vim.cmd.enew()
   vim.bo.filetype = "myedittest"
-  ok(vim.treesitter.highlighter.active[vim.api.nvim_get_current_buf()])
+  eq(nil, vim.treesitter.highlighter.active[vim.api.nvim_get_current_buf()])
 end)
 
 test("missing parser is silent", function()
