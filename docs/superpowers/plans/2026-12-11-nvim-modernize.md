@@ -78,8 +78,9 @@ Globals available inside `*_test.lua`:
 - `deprecations` — list of names passed to `vim.deprecate` since process start (filled by `pre.lua`).
 - `child(cmd_files: string[], script: string) -> table` — starts a second Neovim with the same environment and config, each `cmd_files` entry loaded via `--cmd "luafile …"`, runs `script` with `-l`, and returns its stdout decoded as JSON.
 - `repo` — absolute path of the repository root.
+- `lsp_spawns` — command lines of every external language server process the session spawned (filled by `pre.lua`, which also disables Copilot for the session). After the last test the runner adds one result line, `no external language server was started`, that fails when the list is not empty.
 
-Between tests the runner wipes all buffers except one empty one, closes extra windows and tabs, and leaves insert mode.
+Before the first test (after all test files are loaded) and between tests the runner wipes all buffers except one empty one, closes extra windows and tabs, leaves insert mode, and changes directory back to the repository root.
 
 Output: one line per test, `ok - <name>` or `not ok - <name>: <error>`, then `<passed> passed, <failed> failed`. Exit 0 only when at least one test ran and none failed.
 
