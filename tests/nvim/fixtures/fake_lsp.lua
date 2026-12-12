@@ -2,11 +2,15 @@
 -- with the given capabilities and ignores every other request.
 local M = {}
 
+-- Methods the fake server received, oldest first; reset by with_client.
+M.requests = {}
+
 local function cmd(capabilities)
   return function(dispatchers)
     local closing = false
     return {
       request = function(method, _, callback)
+        table.insert(M.requests, method)
         if method == "initialize" then
           callback(nil, { capabilities = capabilities })
         elseif method == "shutdown" then
@@ -34,6 +38,7 @@ end
 -- Starts a fake client attached to the current buffer, waits for the attach,
 -- runs fn(buf), and always stops the client before returning.
 function M.with_client(capabilities, fn)
+  M.requests = {}
   local buf = vim.api.nvim_get_current_buf()
   local id = assert(vim.lsp.start({ name = "fake", cmd = cmd(capabilities) }))
   local attached = vim.wait(1000, function()
