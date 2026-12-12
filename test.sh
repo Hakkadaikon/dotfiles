@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# One entry point: stylua check, tests/repo_test.sh, tests/runner_test.sh, the
-# Neovim tests. Exits non-zero if any stage fails; always runs all four.
+# One entry point: stylua check, tests/repo_test.sh, tests/renovate_test.sh,
+# tests/pins_test.py, tests/runner_test.sh, the Neovim tests. Exits non-zero if
+# any stage fails; always runs them all.
 # `--clean` wipes the isolated test directories first.
 set -u
 
@@ -25,6 +26,12 @@ find home/.config tests -type f -name "*.lua" -not -path "*/fixtures/runner/brok
 [ $? -eq 0 ] || status=1
 
 bash tests/repo_test.sh
+[ $? -eq 0 ] || status=1
+
+bash tests/renovate_test.sh
+[ $? -eq 0 ] || status=1
+
+python3 -m unittest tests/pins_test.py 2>&1
 [ $? -eq 0 ] || status=1
 
 # tests/runner_test.sh's own self-tests invoke this script recursively (to

@@ -1,0 +1,42 @@
+name: renovate-fixup
+
+# Renovate bumps the versions in nix/mise.json and nix/context-mode/default.nix
+# but cannot recompute their hashes; this does, then runs CI on the result.
+on:
+  pull_request:
+    paths:
+      - nix/mise.json
+      - nix/context-mode/default.nix
+
+# bash -eo pipefail: a failing command anywhere in a pipe fails the step.
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  fixup:
+    if: startsWith(github.head_ref, 'renovate/') && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.head_ref }}
+      - name: Recompute the hashes for the bumped versions
+        run: |
+          nix/update-mise.sh "$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' nix/mise.json)"
+          nix/update-context-mode.sh
+      - name: Commit the hashes and test them
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          if git diff --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -am 'fix(nix): update hashes for the bumped version'
+          git push origin "HEAD:${BRANCH}"
+          gh workflow run ci.yml --ref "${BRANCH}"

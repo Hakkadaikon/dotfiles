@@ -1,0 +1,59 @@
+name: update-pins
+
+# flake.lock and nvim-pack-lock.json pin git commits, which have no release
+# timestamps for Renovate's two-day wait. Move them to the newest commit that is
+# at least two days old, and automerge once CI passes.
+on:
+  schedule:
+    - cron: "0 18 * * *" # 03:00 JST
+  workflow_dispatch:
+
+# bash -eo pipefail: a failing command anywhere in a pipe fails the step.
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: update-pins
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: update-pins
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+      - name: Move the pins to commits at least two days old
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo 'chore(deps): move git pins to commits at least two days old'
+            echo
+            python3 scripts/update_pins.py
+          } | tee "${RUNNER_TEMP}/message.txt"
+      - name: Open or refresh the PR, automerge it, test it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -C "${BRANCH}"
+          git commit -a -F "${RUNNER_TEMP}/message.txt"
+          # Replace yesterday's branch only if it is still what we last pushed.
+          remote=$(git ls-remote origin "refs/heads/${BRANCH}" | cut -f1)
+          git push --force-with-lease="${BRANCH}:${remote}" origin "${BRANCH}"
+          if [ "$(gh pr view "${BRANCH}" --json state --jq .state 2>/dev/null)" != OPEN ]; then
+            gh pr create --base master --head "${BRANCH}" \
+              --title 'chore(deps): move git pins to commits at least two days old' \
+              --body-file "${RUNNER_TEMP}/message.txt"
+          fi
+          gh pr merge "${BRANCH}" --auto --squash
+          gh workflow run ci.yml --ref "${BRANCH}"

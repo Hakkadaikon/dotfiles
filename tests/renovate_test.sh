@@ -1,0 +1,157 @@
+#!/usr/bin/env bash
+# Dependency updates: the hash-fix scripts (curl stubbed) and static checks of
+# renovate.json, the mise pins, the workflows and env.sh.
+set -u
+
+cd "$(dirname "$0")/.." || exit 1
+REPO=$PWD
+fail=0
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+
+check() {
+  local name="$1"
+  shift
+  if "$@" >/dev/null 2>&1; then
+    echo "ok - $name"
+  else
+    echo "not ok - $name"
+    fail=1
+  fi
+}
+
+# A scratch copy of nix/ with a fake curl that serves files from $STUB/<url-ish
+# name>, so the scripts run offline. Prints the scratch dir.
+scratch() {
+  local d
+  d=$(mktemp -d -p "$TMP")
+  mkdir -p "$d/nix/context-mode" "$d/bin" "$d/stub"
+  cp "$REPO/nix/update-mise.sh" "$REPO/nix/update-context-mode.sh" "$REPO/nix/mise.json" "$d/nix/"
+  cp "$REPO/nix/context-mode/default.nix" "$d/nix/context-mode/"
+  cat >"$d/bin/curl" <<'EOF'
+#!/bin/bash
+url="${*: -1}"
+f="$(dirname "$0")/../stub/$(echo "$url" | tr '/:' '__')"
+[ -f "$f" ] && cat "$f" || exit 22
+EOF
+  chmod +x "$d/bin/curl"
+  echo "$d"
+}
+
+stub() { # stub <dir> <url> <content>
+  printf '%s\n' "$3" >"$1/stub/$(echo "$2" | tr '/:' '__')"
+}
+
+sums_for() { # sums_for <tag>: a SHASUMS256.txt with distinct hashes per system
+  local i=0 s
+  for s in linux-x64 linux-arm64 macos-x64 macos-arm64; do
+    i=$((i + 1))
+    printf '%064d  ./mise-%s-%s\n' "$i" "$1" "$s"
+  done
+}
+
+test_mise_pins_requested_release() {
+  local d
+  d=$(scratch)
+  stub "$d" "https://github.com/jdx/mise/releases/download/v2030.1.2/SHASUMS256.txt" "$(sums_for v2030.1.2)"
+  PATH="$d/bin:$PATH" bash "$d/nix/update-mise.sh" 2030.1.2 &&
+    python3 - "$d/nix/mise.json" <<'EOF'
+import json, sys
+d = json.load(open(sys.argv[1]))
+assert d["version"] == "2030.1.2", d
+assert d["sha256"] == {
+    "x86_64-linux": "%064d" % 1, "aarch64-linux": "%064d" % 2,
+    "x86_64-darwin": "%064d" % 3, "aarch64-darwin": "%064d" % 4,
+}, d
+EOF
+}
+
+test_mise_keeps_json_on_missing_checksum() {
+  local d before
+  d=$(scratch)
+  before=$(cat "$d/nix/mise.json")
+  stub "$d" "https://github.com/jdx/mise/releases/download/v2030.1.2/SHASUMS256.txt" "$(sums_for v2030.1.2 | grep -v macos-arm64)"
+  ! PATH="$d/bin:$PATH" bash "$d/nix/update-mise.sh" 2030.1.2 && [ "$before" = "$(cat "$d/nix/mise.json")" ]
+}
+
+test_context_mode_writes_integrity() {
+  local d
+  d=$(scratch)
+  sed -i -E 's/^(  version = ")[^"]*/\19.9.9/' "$d/nix/context-mode/default.nix"
+  stub "$d" "https://registry.npmjs.org/context-mode/9.9.9" '{"name":"context-mode","version":"9.9.9","dist":{"integrity":"sha512-AbC+/9==","tarball":"x"}}'
+  PATH="$d/bin:$PATH" bash "$d/nix/update-context-mode.sh" &&
+    grep -q -F 'hash = "sha512-AbC+/9==";' "$d/nix/context-mode/default.nix" &&
+    grep -q -F 'version = "9.9.9";' "$d/nix/context-mode/default.nix"
+}
+
+test_context_mode_keeps_nix_on_bad_integrity() {
+  local d before
+  d=$(scratch)
+  before=$(cat "$d/nix/context-mode/default.nix")
+  version=$(sed -n 's/^  version = "\([^"]*\)";/\1/p' "$d/nix/context-mode/default.nix")
+  stub "$d" "https://registry.npmjs.org/context-mode/$version" '{"dist":{"shasum":"abc"}}'
+  ! PATH="$d/bin:$PATH" bash "$d/nix/update-context-mode.sh" &&
+    [ "$before" = "$(cat "$d/nix/context-mode/default.nix")" ]
+}
+
+check "update-mise.sh pins the requested release" test_mise_pins_requested_release
+check "update-mise.sh keeps mise.json on a missing checksum" test_mise_keeps_json_on_missing_checksum
+check "update-context-mode.sh writes the registry integrity" test_context_mode_writes_integrity
+check "update-context-mode.sh keeps default.nix on a bad integrity" test_context_mode_keeps_nix_on_bad_integrity
+
+check "renovate waits two days and automerges" python3 -c '
+import json
+c = json.load(open("renovate.json"))
+assert c["minimumReleaseAge"] == "2 days"
+assert c["automerge"] is True and c.get("platformAutomerge", True) is True
+assert c.get("minimumReleaseAgeBehaviour", "timestamp-required") == "timestamp-required"'
+check "renovate leaves timestamp-less git pins to update-pins" python3 -c '
+import json
+c = json.load(open("renovate.json"))
+assert c["nix"]["enabled"] is False
+assert c["lockFileMaintenance"]["enabled"] is False'
+check "renovate tracks the mise binary and context-mode" python3 -c '
+import json
+m = {(x["managerFilePatterns"][0], x["datasourceTemplate"], x["depNameTemplate"]) for x in json.load(open("renovate.json"))["customManagers"]}
+assert ("/^nix/mise\\.json$/", "github-releases", "jdx/mise") in m, m
+assert ("/^nix/context-mode/default\\.nix$/", "npm", "context-mode") in m, m'
+check "every mise tool is pinned" bash -c '
+  tools=$(sed -n "/^\[tools\]/,/^\[/p" home/.config/mise/config.toml | grep -E "^[^#\[].* = ") &&
+  [ -n "$tools" ] && ! echo "$tools" | grep -q "\"latest\""'
+
+check "ci builds the tools and runs the tests" bash -c '
+  f=.github/workflows/ci.yml
+  grep -q "^  pull_request:" $f && grep -q "^  workflow_dispatch:" $f && grep -q "^  test:" $f &&
+  grep -q "nix build .#tools" $f && grep -q "./test.sh" $f'
+check "every action is pinned to a commit" bash -c '
+  uses=$(grep -h -E "^\s+(- )?uses:" .github/workflows/*.yml) && [ -n "$uses" ] &&
+  ! echo "$uses" | grep -v -E "uses: [^@ ]+@[0-9a-f]{40}( |$)"'
+check "renovate PRs get their hashes fixed and tested" bash -c '
+  f=.github/workflows/renovate-fixup.yml
+  grep -q "startsWith(github.head_ref, '\''renovate/'\'')" $f &&
+  grep -q "nix/update-mise.sh" $f && grep -q "nix/update-context-mode.sh" $f &&
+  grep -q "gh workflow run ci.yml" $f'
+check "update-pins runs daily and automerges" bash -c '
+  f=.github/workflows/update-pins.yml
+  grep -q "^  schedule:" $f && grep -q "scripts/update_pins.py" $f &&
+  grep -q -E "gh pr merge .*--auto" $f && grep -q "gh workflow run ci.yml" $f'
+check "env.sh syncs plugins to the lockfile" bash -c '
+  grep -A3 -F "command -v nvim" env.sh | grep -q -F "target = \"lockfile\""'
+check "fixup and update-pins commit nothing without a diff" bash -c '
+  for f in .github/workflows/renovate-fixup.yml .github/workflows/update-pins.yml; do
+    # The no-diff exit comes before the first commit in the same step.
+    awk "/if git diff --quiet; then exit 0; fi/{q=NR} /^ *git commit /{if(!c)c=NR} END{exit !(q && c && q < c)}" $f || exit 1
+  done'
+check "workflow steps stop on any failed command" bash -c '
+  # shell: bash runs steps with -eo pipefail; the default omits pipefail.
+  for f in .github/workflows/*.yml; do
+    grep -A2 "^defaults:" $f | grep -q "shell: bash" || exit 1
+  done'
+check "renovate custom managers match exactly one version" python3 -c '
+import json, re
+for m in json.load(open("renovate.json"))["customManagers"]:
+    path = m["managerFilePatterns"][0].strip("/").lstrip("^").rstrip("$").replace("\\.", ".")
+    hits = re.findall(m["matchStrings"][0].replace("(?<", "(?P<"), open(path).read())
+    assert len(hits) == 1, (path, hits)'
+
+exit "$fail"

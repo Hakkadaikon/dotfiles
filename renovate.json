@@ -1,0 +1,48 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": [
+    "Every update waits two days after its release (supply-chain attacks are usually caught by then), then automerges once CI passes.",
+    "flake.lock and nvim-pack-lock.json pin git commits, which carry no release timestamps, so minimumReleaseAge could never pass for them: .github/workflows/update-pins.yml moves them instead (scripts/update_pins.py)."
+  ],
+  "extends": ["config:best-practices"],
+  "timezone": "Asia/Tokyo",
+  "minimumReleaseAge": "2 days",
+  "internalChecksFilter": "strict",
+  "prCreation": "not-pending",
+  "automerge": true,
+  "automergeType": "pr",
+  "platformAutomerge": true,
+  "gitIgnoredAuthors": ["41898282+github-actions[bot]@users.noreply.github.com"],
+  "nix": {
+    "enabled": false
+  },
+  "lockFileMaintenance": {
+    "enabled": false
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The mise binary the flake installs; .github/workflows/renovate-fixup.yml rewrites its hashes.",
+      "managerFilePatterns": ["/^nix/mise\\.json$/"],
+      "matchStrings": ["\"version\": \"(?<currentValue>[^\"]+)\""],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "jdx/mise",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "context-mode's npm tarball; .github/workflows/renovate-fixup.yml rewrites its hash.",
+      "managerFilePatterns": ["/^nix/context-mode/default\\.nix$/"],
+      "matchStrings": ["version = \"(?<currentValue>[^\"]+)\";"],
+      "datasourceTemplate": "npm",
+      "depNameTemplate": "context-mode"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "config:best-practices makes npm wait three days; keep the same two days as everything else.",
+      "matchDatasources": ["npm"],
+      "minimumReleaseAge": "2 days"
+    }
+  ]
+}
