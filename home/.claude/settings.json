@@ -47,6 +47,7 @@
       "Read(**/*.pfx)",
       "Read(**/.config/gh/hosts.yml)",
       "Read(**/.docker/config.json)",
+      "Read(**/.claude/plugins/data/**/notary.key)",
       "Bash(printenv*)",
       "Bash(env)"
     ],
@@ -146,7 +147,7 @@
   },
   "enabledPlugins": {
     "example-skills@anthropic-agent-skills": true,
-    "document-skills@anthropic-agent-skills": true,
+    "document-skills@anthropic-agent-skills": false,
     "deploy-on-aws@claude-plugins-official": true,
     "ponytail@ponytail": true,
     "terrashark@terrashark": true,

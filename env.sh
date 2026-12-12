@@ -18,13 +18,12 @@ FILES=(
   "${CONFIG_DIR}/fish/conf.d/nix-profile.fish"
   "${CONFIG_DIR}/fish/conf.d/rustup.fish"
   "${CONFIG_DIR}/fish/conf.d/uv.env.fish"
-  "${CONFIG_DIR}/fish/conf.d/loopeng.fish"
+  "${CONFIG_DIR}/fish/conf.d/agentloop.fish"
   "${CONFIG_DIR}/fish/conf.d/ssh-agent.fish"
   "${CONFIG_DIR}/fish/conf.d/mise.fish"
   "${CONFIG_DIR}/mise/config.toml"
   "${CONFIG_DIR}/lazy-tmux/lazy-tmux.toml"
   "${CONFIG_DIR}/fish/functions"
-  "${CONFIG_DIR}/loopeng"
   "${CONFIG_DIR}/git/hooks"
   ".claude/settings.json"
   ".claude/statusline.sh"
@@ -32,7 +31,6 @@ FILES=(
   ".claude/skills"
   ".claude/commands"
   ".claude/agents"
-  ".claude/rules"
   ".claude/hooks"
   ".claude/workflows"
 )
@@ -97,13 +95,20 @@ function install() {
   command -v mise >/dev/null 2>&1 &&
     MISE_GLOBAL_CONFIG_FILE="${DOTFILES_HOME_DIR}/${CONFIG_DIR}/mise/config.toml" mise install
   # Skill toolchain (TLA+/Apalache/make/python3/Lean) lives in the hymme plugin's
-  # flake so the loop-engineering / test-design / formal-verification skills find
+  # flake so the agent-loop / test-design / formal-verification skills find
   # their tools on PATH; profile Name: skill-tools. python3 collides with dotfiles'
   # transitive python3, so give hymme lower priority (higher number) to defer the
   # shared file. profile add/upgrade's own --refresh only bypasses the derivation
   # cache, not the flake input's cached rev, so force that separately first.
   nix flake prefetch --refresh github:Hakkadaikon/hymme >/dev/null
   _profile_ensure skill-tools "github:Hakkadaikon/hymme#skill-tools" --refresh --priority 6
+  # The hymme plugin's hooks and the skill-tools commands share one library and
+  # compare versions (an approval is refused when they differ), so move the
+  # plugin together with the tools.
+  if command -v claude >/dev/null 2>&1; then
+    claude plugin marketplace update hymme || true
+    claude plugin update hymme@hymme || true
+  fi
   # Lean 4 本体は elan が別管理。hymme tools の elan で stable toolchain を入れる(冪等)。
   command -v elan >/dev/null 2>&1 && elan default stable
 }

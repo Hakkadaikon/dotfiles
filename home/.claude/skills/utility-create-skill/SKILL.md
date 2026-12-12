@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: utility-create-skill
 description: 新しいClaude Codeスキルを作成し、レビュー・自動修正まで行う。skill-creatorでSKILL.mdを生成し、reviewing-skillsでベストプラクティスに照らして検証・修正する。「スキルを作って」「スキルを作成」「create skill」「新しいスキルが欲しい」などのリクエストや、/create-skill コマンドで起動する。
 argument-hint: "[スキル名] [スキルの説明]"
@@ -149,13 +150,7 @@ TodoWrite({
 
 ### reviewing-skillsの実行
 
-Skillツールを使用してreviewing-skillsスキルを実行します：
-
-```javascript
-Skill({
-  skill: "utility-reviewing-skills"
-})
-```
+reviewing-skills はモデルのスキル一覧に出していない(`disable-model-invocation: true`)ので、Skill ツールでは呼ばない。`~/.claude/skills/utility-reviewing-skills/SKILL.md` を Read し、その手順どおりにレビューする。中の相対リンク(`references/...`)は、その SKILL.md と同じディレクトリを基準に読む。
 
 ### レビュー結果の処理
 

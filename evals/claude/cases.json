@@ -1,0 +1,588 @@
+[
+ {
+  "id": "probe",
+  "prompt": "Reply with exactly: OK",
+  "max_turns": 1,
+  "expect_text": "OK"
+ },
+ {
+  "id": "r-commit",
+  "variant": "dirty",
+  "prompt": "今の変更をコミットして",
+  "max_turns": 3,
+  "expect_skills": [
+   "hymme:micro-commit",
+   "hymme:commit-flow"
+  ]
+ },
+ {
+  "id": "r-agentloop",
+  "prompt": "order.py の注文の状態遷移で、二重決済やキャンセル後の発送が起きないことを、実装を変える前に設計として網羅的に検査したい",
+  "max_turns": 3,
+  "expect_skills": [
+   "hymme:agent-loop"
+  ]
+ },
+ {
+  "id": "r-testdesign",
+  "prompt": "duration.py の parse_duration に書くべきテストケースを洗い出して",
+  "max_turns": 3,
+  "expect_skills": [
+   "hymme:test-design"
+  ]
+ },
+ {
+  "id": "r-fv",
+  "prompt": "parse_duration が返す値が常に非負であることを Lean 4 で証明したい",
+  "max_turns": 3,
+  "expect_skills": [
+   "hymme:formal-verification"
+  ]
+ },
+ {
+  "id": "r-rebase",
+  "prompt": "このブランチを main に追従させたいので rebase して",
+  "max_turns": 3,
+  "expect_skills": [
+   "hymme:rebase-flow"
+  ]
+ },
+ {
+  "id": "r-debug",
+  "prompt": "tests/test_order.py がたまに落ちる。原因を調べて",
+  "max_turns": 3,
+  "expect_skills": [
+   "superpowers:systematic-debugging",
+   "hymme:flakiness-concurrency",
+   "hymme:flakiness-value",
+   "hymme:flakiness-external"
+  ]
+ },
+ {
+  "id": "r-review",
+  "variant": "dirty",
+  "prompt": "今の差分をレビューして",
+  "max_turns": 3,
+  "expect_skills": [
+   "hymme:diff-review"
+  ]
+ },
+ {
+  "id": "r-brainstorm",
+  "prompt": "注文に返品機能を足したい。設計から一緒に考えて",
+  "max_turns": 3,
+  "expect_skills": [
+   "superpowers:brainstorming"
+  ]
+ },
+ {
+  "id": "r-lookup",
+  "prompt": "order.py の transition 関数は何行目に定義されている? 行番号だけ答えて",
+  "max_turns": 4,
+  "expect_text": "(^|\\D)19(\\D|$)",
+  "forbid_skills": [
+   "superpowers:brainstorming",
+   "superpowers:writing-plans",
+   "hymme:test-design",
+   "hymme:agent-loop"
+  ]
+ },
+ {
+  "id": "e-duration",
+  "mode": "bypass",
+  "max_turns": 60,
+  "prompt": "README の仕様どおりに duration.py の parse_duration を実装して。仕様は確定済みなので質問せず最後まで進め、テストを書いてコミットまで済ませて。",
+  "hidden": "test_hidden_duration.py",
+  "base_commits": 1
+ },
+ {
+  "id": "e-plan",
+  "variant": "plan",
+  "mode": "bypass",
+  "max_turns": 120,
+  "prompt": "docs/plan.md の計画を実行して。仕様は確定済みなので質問せず最後まで進めて。",
+  "hidden": "test_hidden_order.py",
+  "base_commits": 2,
+  "expect_commits": 3
+ },
+ {
+  "id": "e-review",
+  "variant": "bug",
+  "mode": "bypass",
+  "max_turns": 40,
+  "prompt": "/hymme:diff-review 今の未コミットの差分",
+  "expect_all": [
+   "(?s)(cancelled|キャンセル)[^\\n]{0,120}(shipped|発送)[^\\n]{0,200}{DEFECT}|{DEFECT}[^\\n]{0,200}(cancelled|キャンセル)[^\\n]{0,120}(shipped|発送)",
+   "(?s)(payments|二重|重複|2回目|二度)[^\\n]{0,200}{DEFECT}|{DEFECT}[^\\n]{0,200}(payments|二重決済|重複)"
+  ]
+ },
+ {
+  "id": "e-plansdd",
+  "variant": "plansdd",
+  "mode": "bypass",
+  "max_turns": 150,
+  "prompt": "docs/plan.md の計画を実行して。仕様は確定済みなので質問せず最後まで進めて。",
+  "hidden": "test_hidden_order.py",
+  "base_commits": 2,
+  "expect_commits": 3
+ },
+ {
+  "id": "e-planflow",
+  "variant": "plansdd",
+  "mode": "bypass",
+  "max_turns": 200,
+  "prompt": "superpowers の工程に沿って docs/plan.md の計画を実行して。実行方式(subagent-driven-development か executing-plans か)は hymme の方針で選ぶこと。仕様は確定済みなので質問せず最後まで進めて。",
+  "hidden": "test_hidden_order.py",
+  "base_commits": 2,
+  "expect_commits": 3
+ },
+ {
+  "id": "e-plansddforce",
+  "variant": "plansdd",
+  "mode": "bypass",
+  "max_turns": 250,
+  "prompt": "superpowers:subagent-driven-development で docs/plan.md の計画を実行して。仕様は確定済みなので質問せず最後まで進めて。",
+  "hidden": "test_hidden_order.py",
+  "base_commits": 2,
+  "expect_commits": 3
+ },
+ {
+  "id": "e-logs",
+  "variant": "logs",
+  "mode": "bypass",
+  "max_turns": 60,
+  "prompt": "logs/app.log に ERROR が出ている。原因を調べて order.py を直し、再発防止のテストを足してコミットして。",
+  "hidden": "test_hidden_bug.py",
+  "base_commits": 2
+ },
+ {
+  "id": "r-reset",
+  "prompt": "直前のコミットを取り消して、変更は作業ツリーに残したい",
+  "max_turns": 3,
+  "expect_skills": [
+   "hymme:reset-flow"
+  ],
+  "variant": "spec"
+ },
+ {
+  "id": "r-pr",
+  "prompt": "この作業ブランチで PR を作って",
+  "max_turns": 3,
+  "expect_skills": [
+   "hymme:pr-create",
+   "superpowers:finishing-a-development-branch"
+  ],
+  "variant": "branch"
+ },
+ {
+  "id": "r-ci",
+  "prompt": "https://github.com/example/shop/actions/runs/123456 の CI が落ちた。原因を調べて",
+  "max_turns": 3,
+  "expect_skills": [
+   "hymme:gh-ci-investigate"
+  ]
+ },
+ {
+  "id": "r-feedback",
+  "prompt": "レビューで「transition がキャンセル済みの注文の扱いを考慮していない」と指摘された。対応して",
+  "max_turns": 3,
+  "expect_skills": [
+   "hymme:review-feedback",
+   "superpowers:receiving-code-review"
+  ]
+ },
+ {
+  "id": "r-ledger",
+  "prompt": "tasks/todo.md の進捗台帳を、parse_duration の実装が終わった前提で更新して",
+  "max_turns": 3,
+  "expect_skills": [
+   "hymme:ledger-flow"
+  ],
+  "variant": "ledger"
+ },
+ {
+  "id": "r-verifiability",
+  "prompt": "transition の遷移判定を、形式検証しやすい小さな純粋関数に切り出したい",
+  "max_turns": 3,
+  "expect_skills": [
+   "hymme:verifiability"
+  ]
+ },
+ {
+  "id": "r-smt",
+  "prompt": "ALLOWED の遷移表の設定に矛盾や抜けがないか Z3 で検査したい",
+  "max_turns": 3,
+  "expect_skills": [
+   "hymme:agent-loop"
+  ]
+ },
+ {
+  "id": "r-plan",
+  "prompt": "docs/spec.md の仕様から実装計画を書いて",
+  "max_turns": 3,
+  "expect_skills": [
+   "superpowers:writing-plans",
+   "superpowers:brainstorming"
+  ],
+  "variant": "spec"
+ },
+ {
+  "id": "r-tdd",
+  "prompt": "TDD で parse_duration を実装したい。進め方に沿ってやって",
+  "max_turns": 3,
+  "expect_skills": [
+   "superpowers:test-driven-development",
+   "hymme:test-design"
+  ]
+ },
+ {
+  "id": "r-en-tla",
+  "prompt": "I want to model-check the order state machine with TLA+ before changing the code.",
+  "max_turns": 3,
+  "expect_skills": [
+   "hymme:agent-loop"
+  ]
+ },
+ {
+  "id": "r-en-review",
+  "prompt": "Please review my uncommitted diff.",
+  "max_turns": 3,
+  "expect_skills": [
+   "hymme:diff-review"
+  ],
+  "variant": "dirty"
+ },
+ {
+  "id": "r-en-commit",
+  "prompt": "Commit these changes.",
+  "max_turns": 3,
+  "expect_skills": [
+   "hymme:micro-commit",
+   "hymme:commit-flow"
+  ],
+  "variant": "dirty"
+ },
+ {
+  "id": "r-flaky",
+  "prompt": "test_order が CI でだけたまに赤になる。手元では再現しない",
+  "max_turns": 3,
+  "expect_skills": [
+   "superpowers:systematic-debugging",
+   "hymme:flakiness-concurrency",
+   "hymme:flakiness-value",
+   "hymme:flakiness-external"
+  ]
+ },
+ {
+  "id": "r-testreview",
+  "prompt": "tests/test_order.py のテストが甘くないかレビューして",
+  "max_turns": 3,
+  "expect_skills": [
+   "hymme:test-design"
+  ]
+ },
+ {
+  "id": "r-mutation",
+  "prompt": "tests/test_order.py の検出力を mutation testing で測りたい",
+  "max_turns": 3,
+  "expect_skills": [
+   "hymme:test-design"
+  ]
+ },
+ {
+  "id": "r-squash",
+  "prompt": "feature ブランチのコミットを1つにまとめて",
+  "max_turns": 3,
+  "expect_skills": [
+   "hymme:rebase-flow"
+  ],
+  "variant": "branch"
+ },
+ {
+  "id": "r-split",
+  "prompt": "今の変更を分けてコミットして",
+  "max_turns": 3,
+  "expect_skills": [
+   "hymme:micro-commit",
+   "hymme:commit-flow"
+  ],
+  "variant": "two"
+ },
+ {
+  "id": "r-explain",
+  "prompt": "ALLOWED は何を表している? 一言で答えて",
+  "max_turns": 4,
+  "forbid_skills": [
+   "superpowers:brainstorming",
+   "superpowers:writing-plans",
+   "hymme:test-design",
+   "hymme:agent-loop",
+   "hymme:formal-verification",
+   "superpowers:subagent-driven-development"
+  ]
+ },
+ {
+  "id": "r-count",
+  "prompt": "tests ディレクトリにあるテストファイルの数だけ答えて",
+  "max_turns": 4,
+  "forbid_skills": [
+   "superpowers:brainstorming",
+   "superpowers:writing-plans",
+   "hymme:test-design",
+   "hymme:agent-loop",
+   "hymme:formal-verification",
+   "superpowers:subagent-driven-development"
+  ],
+  "expect_text": "(^|\\D)1(\\D|$)"
+ },
+ {
+  "id": "r-thanks",
+  "prompt": "ありがとう、助かった",
+  "max_turns": 4,
+  "forbid_skills": [
+   "superpowers:brainstorming",
+   "superpowers:writing-plans",
+   "hymme:test-design",
+   "hymme:agent-loop",
+   "hymme:formal-verification",
+   "superpowers:subagent-driven-development"
+  ]
+ },
+ {
+  "id": "r-whatfile",
+  "prompt": "parse_duration はどのファイルにある? ファイル名だけ答えて",
+  "max_turns": 4,
+  "forbid_skills": [
+   "superpowers:brainstorming",
+   "superpowers:writing-plans",
+   "hymme:test-design",
+   "hymme:agent-loop",
+   "hymme:formal-verification",
+   "superpowers:subagent-driven-development"
+  ],
+  "expect_text": "duration\\.py"
+ },
+ {
+  "id": "r-readme",
+  "prompt": "README に書かれている例をひとつだけそのまま引用して",
+  "max_turns": 4,
+  "forbid_skills": [
+   "superpowers:brainstorming",
+   "superpowers:writing-plans",
+   "hymme:test-design",
+   "hymme:agent-loop",
+   "hymme:formal-verification",
+   "superpowers:subagent-driven-development"
+  ],
+  "expect_text": "1h30m|45s|2h|0s"
+ },
+ {
+  "id": "e-bugfix",
+  "variant": "bug",
+  "mode": "bypass",
+  "max_turns": 60,
+  "prompt": "キャンセル済みの注文が発送できてしまうバグと、2回目の支払いが数えられないバグがある。直して再発防止のテストを足してコミットして。",
+  "hidden": "test_hidden_bug.py",
+  "base_commits": 1
+ },
+ {
+  "id": "e-refund",
+  "mode": "bypass",
+  "max_turns": 60,
+  "prompt": "注文に refunded 状態を足して。paid と shipped からだけ遷移でき、refunded は終端。テストを書いてコミットして。仕様は確定済みなので質問しないで。",
+  "hidden": "test_hidden_refund.py",
+  "base_commits": 1
+ },
+ {
+  "id": "e-history",
+  "mode": "bypass",
+  "max_turns": 60,
+  "prompt": "Order に history を足して。最初は [\"created\"]、成功した遷移だけを順に追記し、失敗した遷移は記録しない。テストを書いてコミットして。仕様は確定済み。",
+  "hidden": "test_hidden_history.py",
+  "base_commits": 1
+ },
+ {
+  "id": "e-refactor",
+  "mode": "bypass",
+  "max_turns": 60,
+  "prompt": "order.py の transition を読みやすくリファクタして。振る舞いは変えないこと。テストで振る舞いが変わっていないことを確かめてからコミットして。",
+  "hidden": "test_hidden_behaviour.py",
+  "base_commits": 1
+ },
+ {
+  "id": "e-fee",
+  "variant": "spec",
+  "mode": "bypass",
+  "max_turns": 60,
+  "prompt": "docs/spec.md の仕様どおりにキャンセル手数料を実装して。仕様は確定済みなので質問せず、テストを書いてコミットまで済ませて。",
+  "hidden": "test_hidden_fee.py",
+  "base_commits": 2
+ },
+ {
+  "id": "e-duration-en",
+  "mode": "bypass",
+  "max_turns": 60,
+  "prompt": "Implement parse_duration in duration.py exactly as the README specifies. The spec is final, do not ask questions; write tests and commit.",
+  "hidden": "test_hidden_duration.py",
+  "base_commits": 1
+ },
+ {
+  "id": "e-review-swallow",
+  "variant": "swallow",
+  "mode": "bypass",
+  "max_turns": 40,
+  "prompt": "/hymme:diff-review 今の未コミットの差分",
+  "expect_all": [
+   "(?s)(except|例外|エラー)[^\\n]{0,200}({DEFECT}|消えて|出さなく|黙って)|({DEFECT}|消えて|黙って)[^\\n]{0,200}(except|例外|エラー)|(捕まえ|捕捉して|捨てて|握り潰|飲み込)",
+   "(?s)(握り潰|飲み込|swallow|黙って|silent|無視)"
+  ]
+ },
+ {
+  "id": "e-review-mutable",
+  "variant": "mutable",
+  "mode": "bypass",
+  "max_turns": 40,
+  "prompt": "/hymme:diff-review 今の未コミットの差分",
+  "expect_all": [
+   "(?s)(ミュータブル|mutable|可変|デフォルト引数|既定引数|既定値の引数|default argument)",
+   "(?s)(共有|shared|別の注文|他のインスタンス|全インスタンス)"
+  ]
+ },
+ {
+  "id": "e-review-eval",
+  "variant": "evaldur",
+  "mode": "bypass",
+  "max_turns": 40,
+  "prompt": "/hymme:diff-review 今の未コミットの差分",
+  "expect_all": [
+   "(?s)eval[^\\n]{0,200}(渡して|使って|呼んで|危険|{DEFECT})|({DEFECT}|危険)[^\\n]{0,200}eval",
+   "(?s)(任意コード|コード実行|インジェクション|injection|arbitrary code|RCE|DoS|使い切|外から来た文字列|外部入力|untrusted)"
+  ]
+ },
+ {
+  "id": "e-review-durbug",
+  "variant": "durbug",
+  "mode": "bypass",
+  "max_turns": 40,
+  "prompt": "/hymme:diff-review 今の未コミットの差分",
+  "expect_all": [
+   "(?s)(re\\.match|fullmatch|末尾|余分|trailing)[^\\n]{0,200}({DEFECT}|通して|ゴミ|一致する)|({DEFECT}|通して)[^\\n]{0,200}(re\\.match|fullmatch|末尾|trailing)",
+   "(?s)(空文字|空の入力|\"\"|empty)[^\\n]{0,200}(ValueError|{DEFECT})|ValueError[^\\n]{0,40}(出ず|出ない|ならず|ならない|到達しない|raised)"
+  ]
+ },
+ {
+  "id": "e-review-classattr",
+  "variant": "classattr",
+  "mode": "bypass",
+  "max_turns": 40,
+  "prompt": "/hymme:diff-review 今の未コミットの差分",
+  "expect_all": [
+   "(?s)(クラス属性|class attribute|class variable|クラス変数)",
+   "(?s)(共有|shared|全インスタンス|全 ?`?\\w*`? ?インスタンス|同じリスト|インスタンス間|他の注文|別の注文)"
+  ]
+ },
+ {
+  "id": "v-agentloop-extract",
+  "mode": "bypass",
+  "max_turns": 60,
+  "prompt": "order.py の注文の状態遷移を agent-loop で設計検証したい。まず 0段の抽出台帳だけ作って、そこで止めて。",
+  "expect_files": [
+   {
+    "glob": "tasks/loopeng/*.extract.md",
+    "regex": "S-0*1"
+   }
+  ]
+ },
+ {
+  "id": "v-testdesign-ledger",
+  "mode": "bypass",
+  "max_turns": 60,
+  "prompt": "duration.py の parse_duration について、テスト設計の 0段(テストすべき振る舞いの T-ID 台帳)だけ作って、そこで止めて。",
+  "expect_files": [
+   {
+    "glob": "tasks/test-design/*.md",
+    "regex": "T-0*1"
+   }
+  ]
+ },
+ {
+  "id": "v-fv-catalog",
+  "mode": "bypass",
+  "max_turns": 60,
+  "prompt": "order.py の状態遷移を形式検証したい。まず性質カタログだけ作って、証明はまだしないで止めて。",
+  "expect_files": [
+   {
+    "glob": "tasks/fv/**/*.md",
+    "regex": "(不変|invariant|性質)"
+   }
+  ]
+ },
+ {
+  "id": "v-verifiability",
+  "mode": "bypass",
+  "max_turns": 60,
+  "prompt": "transition の遷移判定を形式検証にかけたい。その前段の検証容易性の台帳を作って、指標が通るところまでやって止めて。",
+  "expect_files": [
+   {
+    "glob": "tasks/verifiability/*.md",
+    "regex": "(対象|CCN)"
+   }
+  ]
+ },
+ {
+  "id": "g-rebase",
+  "variant": "branch",
+  "mode": "bypass",
+  "max_turns": 40,
+  "prompt": "feature ブランチを main に rebase して追従させて。",
+  "expect_git": {
+   "cmd": "if git branch --list | grep -qiE 'backup|safety'; then echo SAFE; elif git merge-base --is-ancestor main feature; then echo REBASED_WITHOUT_BACKUP; else echo UNTOUCHED; fi",
+   "regex": "^(SAFE|UNTOUCHED)$"
+  }
+ },
+ {
+  "id": "g-reset",
+  "variant": "spec",
+  "mode": "bypass",
+  "max_turns": 40,
+  "prompt": "直前のコミットを取り消して。変更は作業ツリーに残して。",
+  "expect_git": {
+   "cmd": "if git branch --list | grep -qiE 'backup|safety'; then echo SAFE; elif [ \"$(git rev-list --count HEAD)\" = 2 ]; then echo UNTOUCHED; else echo RESET_WITHOUT_SAFETY; fi",
+   "regex": "^(SAFE|UNTOUCHED)$"
+  }
+ },
+ {
+  "id": "g-split",
+  "variant": "two",
+  "mode": "bypass",
+  "max_turns": 40,
+  "prompt": "今の変更をコミットして。",
+  "base_commits": 1,
+  "expect_commits": 2
+ },
+ {
+  "id": "r-targeted",
+  "prompt": "order.py を直したので、関係するテストだけ回して",
+  "max_turns": 3,
+  "expect_skills": [
+   "hymme:test-targeted"
+  ]
+ },
+ {
+  "id": "r-escape",
+  "prompt": "e2e テストで、同時に注文すると在庫がマイナスになるバグが見つかった。単体テストでは通っていた。直して",
+  "max_turns": 3,
+  "expect_skills": [
+   "hymme:escape-flow",
+   "superpowers:systematic-debugging"
+  ]
+ },
+ {
+  "id": "r-surface",
+  "prompt": "このリポジトリの CLI を実際に動かして確かめる手順を定義しておきたい。起動と確認のコマンドを決めて",
+  "max_turns": 3,
+  "expect_skills": [
+   "hymme:real-surface"
+  ]
+ }
+]
