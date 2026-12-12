@@ -169,6 +169,13 @@ check "env.sh sync-plugins succeeds without nvim" test_sync_plugins_without_nvim
 check "env.sh sync-plugins fails when nvim fails" test_sync_plugins_nvim_fails
 check "env.sh sync-plugins turns a Lua error into a failure" grep -q -F 'if not ok then' env.sh
 check "env.sh install syncs the plugins" bash -c 'sed -n "/^function install()/,/^}/p" env.sh | grep -q "^  sync_plugins$"'
+# Check runs of workflow_dispatch runs never count as a PR's required checks; commit statuses do.
+check "dispatched CI reports its result as the required status" bash -c '
+  f=.github/workflows/ci.yml
+  grep -q "statuses: write" $f &&
+  grep -q -F "github.event_name == '"'"'workflow_dispatch'"'"' && !cancelled()" $f &&
+  grep -q -F "repos/\${GITHUB_REPOSITORY}/statuses/\${GITHUB_SHA}" $f && grep -q -F -- "-f context=test" $f &&
+  grep -q -F "job.status == '"'"'success'"'"' && '"'"'success'"'"' || '"'"'failure'"'"'" $f'
 check "observations are saved even when moving the pins fails" bash -c '
   grep -A1 -F -- "- name: Save the observations" .github/workflows/update-pins.yml | grep -q -F "if: \${{ !cancelled() }}"'
 check "fixup and update-pins commit nothing without a diff" bash -c '

@@ -73,7 +73,10 @@ wait for it, the GitHub repository needs:
 - Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests" on;
 - a branch protection rule (or ruleset) on `master` requiring the `test` status check.
 
-Without the required check, GitHub would merge without waiting for CI.
+Without the required check, GitHub would merge without waiting for CI. Leave its
+expected source as "any source": for commits pushed by the workflows, CI reports
+`test` as a commit status, because check runs of dispatched workflows do not
+count as required checks.
 
 ## Claude Code
 `home/.claude/settings.json` enables the bash sandbox with `failIfUnavailable: true`,
