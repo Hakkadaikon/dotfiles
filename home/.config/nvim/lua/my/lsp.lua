@@ -29,15 +29,16 @@ function mylsp.setup()
       },
     },
   })
-  vim.lsp.enable(mylsp.servers)
-
-  require("mason").setup()
-  require("mason-lspconfig").setup({
-    -- Install servers only when a user is looking at the session, never in
-    -- headless runs (tests, scripts).
-    ensure_installed = #vim.api.nvim_list_uis() > 0 and mylsp.servers or {},
-    automatic_enable = false,
+  -- Neovim's runtime as the library, so `vim` is a known global.
+  vim.lsp.config("lua_ls", {
+    settings = {
+      Lua = {
+        runtime = { version = "LuaJIT" },
+        workspace = { library = { vim.env.VIMRUNTIME }, checkThirdParty = false },
+      },
+    },
   })
+  vim.lsp.enable(mylsp.servers)
 
   vim.diagnostic.config({ virtual_text = false })
 

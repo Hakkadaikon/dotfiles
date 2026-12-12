@@ -3,8 +3,6 @@ local myplugins = {}
 --- @type vim.pack.Spec[]
 myplugins.specs = {
   { src = "https://github.com/neovim/nvim-lspconfig" },
-  { src = "https://github.com/mason-org/mason.nvim" },
-  { src = "https://github.com/mason-org/mason-lspconfig.nvim" },
   { src = "https://github.com/nvim-mini/mini.pairs" },
   { src = "https://github.com/lewis6991/gitsigns.nvim" },
   { src = "https://github.com/nvim-mini/mini.starter" },

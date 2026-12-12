@@ -1,5 +1,5 @@
 -- LSP on the built-in API: declared servers enabled, settings preserved,
--- mason installs only with a UI attached, nothing starts without a binary.
+-- parsers install only with a UI attached, nothing starts without a binary.
 local servers = { "rust_analyzer", "gopls", "vimls", "lua_ls", "terraformls", "clangd", "intelephense" }
 
 for _, name in ipairs(servers) do
@@ -22,16 +22,11 @@ test("intelephense targets php 8.2", function()
   eq("8.2", vim.lsp.config.intelephense.settings.intelephense.environment.phpVersion)
 end)
 
-test("with a ui mason installs exactly the enabled servers", function()
-  local c =
-    child({ "tests/nvim/fixtures/spies.lua", "tests/nvim/fixtures/fake_ui.lua" }, "tests/nvim/fixtures/dump.lua")
-  local got = vim.deepcopy(c.mason_lspconfig.ensure_installed)
-  table.sort(got)
-  local want = vim.deepcopy(servers)
-  table.sort(want)
-  eq(want, got)
-  eq(false, c.mason_lspconfig.automatic_enable)
-  eq(nil, c.mason_lspconfig.handlers)
+test("lua_ls knows the neovim runtime", function()
+  local lua = vim.lsp.config.lua_ls.settings.Lua
+  eq("LuaJIT", lua.runtime.version)
+  eq({ vim.env.VIMRUNTIME }, lua.workspace.library)
+  eq(false, lua.workspace.checkThirdParty)
 end)
 
 test("with a ui the parser set is requested", function()
@@ -58,9 +53,8 @@ test("with a ui the parser set is requested", function()
   eq(want, got)
 end)
 
-test("headless start triggers no installs", function()
+test("headless start requests no parsers", function()
   local c = child({ "tests/nvim/fixtures/spies.lua" }, "tests/nvim/fixtures/dump.lua")
-  eq({}, c.mason_lspconfig.ensure_installed or {})
   eq(nil, c.parsers)
 end)
 

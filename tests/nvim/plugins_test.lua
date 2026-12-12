@@ -66,8 +66,6 @@ end)
 
 local wanted = {
   "nvim-lspconfig",
-  "mason.nvim",
-  "mason-lspconfig.nvim",
   "mini.pairs",
   "gitsigns.nvim",
   "mini.starter",
@@ -93,9 +91,6 @@ for _, name in ipairs(wanted) do
     local p = installed[name]
     ok(p, name .. " is not managed by vim.pack")
     ok(p.active, name .. " is not active")
-    if name == "mason.nvim" or name == "mason-lspconfig.nvim" then
-      ok(p.spec.src:find("mason-org/", 1, true), p.spec.src)
-    end
     if name == "nvim-treesitter" then
       eq("main", p.spec.version)
     end
@@ -104,6 +99,8 @@ end
 
 local removed = {
   "lazy.nvim",
+  "mason.nvim",
+  "mason-lspconfig.nvim",
   "nvim-cmp",
   "cmp-nvim-lsp",
   "vim-vsnip",
