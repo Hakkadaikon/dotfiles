@@ -72,6 +72,15 @@ for _, row in ipairs(highlights) do
   end)
 end
 
+-- Setting a filetype on a normal buffer would start that filetype's language
+-- server from the host PATH; LSP skips buffers whose buftype is not ""/help
+-- (runtime lsp.lua), while the FileType autocmds under test still fire.
+local function scratch_with_filetype(ft)
+  vim.cmd.enew()
+  vim.bo.buftype = "nofile"
+  vim.bo.filetype = ft
+end
+
 local function assert_indent(width, expandtab)
   eq(width, vim.bo.tabstop, "tabstop")
   eq(width, vim.bo.shiftwidth, "shiftwidth")
@@ -96,29 +105,25 @@ local two_spaces = {
 }
 for _, ft in ipairs(two_spaces) do
   test("filetype " .. ft .. " indents with 2 spaces", function()
-    vim.cmd.enew()
-    vim.bo.filetype = ft
+    scratch_with_filetype(ft)
     assert_indent(2, true)
   end)
 end
 
 for _, ft in ipairs({ "cs", "python", "rust" }) do
   test("filetype " .. ft .. " indents with 4 spaces", function()
-    vim.cmd.enew()
-    vim.bo.filetype = ft
+    scratch_with_filetype(ft)
     assert_indent(4, true)
   end)
 end
 
 test("filetype go indents with 4 tabs", function()
-  vim.cmd.enew()
-  vim.bo.filetype = "go"
+  scratch_with_filetype("go")
   assert_indent(4, false)
 end)
 
 test("unknown and empty filetypes use the default indent", function()
-  vim.cmd.enew()
-  vim.bo.filetype = "zzz"
+  scratch_with_filetype("zzz")
   eq(4, vim.bo.tabstop, "zzz tabstop")
   eq(4, vim.bo.shiftwidth, "zzz shiftwidth")
   eq(true, vim.bo.expandtab, "zzz expandtab")

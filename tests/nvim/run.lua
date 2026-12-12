@@ -130,5 +130,15 @@ for _, t in ipairs(registered) do
   cleanup()
 end
 
+-- Harness contract: no test may start an external language server (pre.lua
+-- records every spawn in `lsp_spawns`). Reported as one extra result line.
+if #_G.lsp_spawns == 0 then
+  print("ok - no external language server was started")
+  passed = passed + 1
+else
+  print("not ok - no external language server was started: " .. table.concat(_G.lsp_spawns, ", "))
+  failed = failed + 1
+end
+
 print(string.format("%d passed, %d failed", passed, failed))
-os.exit((passed > 0 and failed == 0) and 0 or 1)
+os.exit((#registered > 0 and failed == 0) and 0 or 1)

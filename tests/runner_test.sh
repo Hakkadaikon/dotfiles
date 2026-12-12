@@ -113,7 +113,7 @@ else
 fi
 
 out=$(run_fixture tests/nvim/fixtures/runner/pass); rc=$?
-assert_case "runner exits zero when all tests pass" 0 "$out" "$rc" "2 passed, 0 failed"
+assert_case "runner exits zero when all tests pass" 0 "$out" "$rc" "3 passed, 0 failed" "ok - no external language server was started"
 
 out=$(run_fixture tests/nvim/fixtures/runner/fail); rc=$?
 assert_case "runner exits non-zero on a failing test" nonzero "$out" "$rc" "not ok - eq fails"

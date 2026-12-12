@@ -30,10 +30,19 @@ end)
 
 test("opening a file raises no deprecation warning", function()
   local before = #deprecations
+  local path = vim.env.PATH
+  vim.env.PATH = "" -- no server binary, so the lua filetype starts nothing
   vim.cmd.edit(vim.fn.tempname() .. ".lua")
-  vim.wait(500) -- copilot.vim and nvim-lspconfig attach asynchronously
+  vim.wait(500) -- nvim-lspconfig attaches asynchronously
+  vim.env.PATH = path
   eq(before, #deprecations)
   ok(not vim.fn.execute("messages"):lower():find("deprecated"), vim.fn.execute("messages"))
+end)
+
+test("the vim.uri_from_bufnr alias plugins call records no deprecation", function()
+  local before = #deprecations
+  eq(vim.uri.from_buf(0), vim.uri_from_bufnr(0))
+  eq(before, #deprecations)
 end)
 
 test("runs on a nightly build", function()

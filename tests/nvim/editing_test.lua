@@ -21,8 +21,8 @@ for _, row in ipairs({
 end
 
 test("tf files are detected as terraform", function()
-  vim.cmd.edit(vim.fn.tempname() .. ".tf")
-  eq("terraform", vim.bo.filetype)
+  -- Detection only; editing a real .tf buffer would start terraformls off PATH.
+  eq("terraform", vim.filetype.match({ filename = "main.tf" }))
 end)
 
 test("treesitter starts for a filetype with a parser", function()

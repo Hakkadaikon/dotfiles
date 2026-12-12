@@ -57,6 +57,8 @@ test("tv is described as Horizontal split", function()
 end)
 
 test("gcc toggles a line comment", function()
+  -- nofile keeps the lua filetype from starting a language server off PATH.
+  vim.bo.buftype = "nofile"
   vim.bo.filetype = "lua"
   vim.api.nvim_buf_set_lines(0, 0, -1, false, { "local x = 1" })
   feed("gcc")
