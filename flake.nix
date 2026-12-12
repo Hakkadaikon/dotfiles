@@ -46,6 +46,8 @@
         context-mode
         mise
         pkgs.gitleaks
+        # nixd publishes no release binaries for mise to fetch.
+        pkgs.nixd
       ]
       # bubblewrap is Linux-only (namespaces); macOS sandboxing uses seatbelt.
       ++ pkgs.lib.optionals pkgs.stdenv.isLinux [ pkgs.bubblewrap ];
