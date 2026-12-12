@@ -137,29 +137,41 @@ test("lockfile matches declared plugins", function()
 end)
 
 test("lockfile symlink survives a lock write", function()
-  local lock_rel = "home/.config/nvim/nvim-pack-lock.json"
-  local git_status = { "git", "-C", repo, "status", "--porcelain", lock_rel }
-  local before = vim.system(git_status, { text = true }):wait().stdout
+  local lock_path = repo .. "/home/.config/nvim/nvim-pack-lock.json"
+  local repo_lock = table.concat(vim.fn.readfile(lock_path), "\n") .. "\n"
   local tmp = vim.fn.tempname()
   local cfg = tmp .. "/cfg/nvim"
   vim.fn.mkdir(cfg, "p")
   local src = repo .. "/home/.config/nvim"
+  -- The symlink points at a temp copy, never the repo's lockfile: a forced
+  -- lock write must go through the link, not replace it. The copy gets an
+  -- extra trailing newline so the rewrite is observable (vim.pack normalizes
+  -- it away).
+  local lock_copy = tmp .. "/nvim-pack-lock.json"
+  local lines = vim.fn.readfile(lock_path)
+  table.insert(lines, "")
+  vim.fn.writefile(lines, lock_copy)
   assert(vim.uv.fs_symlink(src .. "/init.lua", cfg .. "/init.lua"))
   assert(vim.uv.fs_symlink(src .. "/lua", cfg .. "/lua", { dir = true }))
-  assert(vim.uv.fs_symlink(src .. "/nvim-pack-lock.json", cfg .. "/nvim-pack-lock.json"))
+  assert(vim.uv.fs_symlink(lock_copy, cfg .. "/nvim-pack-lock.json"))
   local result = vim
     .system({
       vim.v.progpath,
       "--headless",
       "-u",
       cfg .. "/init.lua",
-      "+lua vim.pack.update(nil, { force = true, offline = true })",
+      -- target = "lockfile" keeps every plugin at its pinned revision (the
+      -- default target would move pins to the clone's default-branch HEAD);
+      -- force still rewrites the lockfile, which is the write under test.
+      '+lua vim.pack.update(nil, { force = true, offline = true, target = "lockfile" })',
       "+qa!",
     }, { text = true, timeout = 120000, env = { XDG_CONFIG_HOME = tmp .. "/cfg" } })
     :wait()
   eq(0, result.code, (result.stderr or "") .. (result.stdout or ""))
   eq("link", vim.uv.fs_lstat(cfg .. "/nvim-pack-lock.json").type)
-  local after = vim.system(git_status, { text = true }):wait().stdout
-  eq(before, after)
+  -- Rewritten through the link (extra newline gone) with identical revisions.
+  eq(repo_lock, table.concat(vim.fn.readfile(lock_copy), "\n") .. "\n")
+  -- The repo's lockfile stayed byte-identical.
+  eq(repo_lock, table.concat(vim.fn.readfile(lock_path), "\n") .. "\n")
   vim.fn.delete(tmp, "rf")
 end)
