@@ -29,8 +29,6 @@ FILES=(
   ".claude/statusline.sh"
   ".claude/CLAUDE.md"
   ".claude/skills"
-  ".claude/commands"
-  ".claude/agents"
   ".claude/hooks"
   ".claude/workflows"
 )
