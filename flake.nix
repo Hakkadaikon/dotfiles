@@ -15,7 +15,8 @@
     ...
   }:
 
-  flake-utils.lib.eachDefaultSystem (system:
+  # nix-systems/default dropped x86_64-darwin; keep it while Nixpkgs 26.05 still supports it.
+  flake-utils.lib.eachSystem (flake-utils.lib.defaultSystems ++ [ "x86_64-darwin" ]) (system:
     let
       pkgs = import nixpkgs {
         inherit system;
@@ -24,7 +25,9 @@
       };
       context-mode = pkgs.callPackage ./nix/context-mode { };
       mise = pkgs.callPackage ./nix/mise.nix { };
-      neovim = neovim-nightly-overlay.packages.${system}.default;
+      # The overlay's packages no longer list x86_64-darwin; build it through the overlay there.
+      neovim = neovim-nightly-overlay.packages.${system}.default
+        or (pkgs.extend neovim-nightly-overlay.overlays.default).neovim;
 
       # agent-loop / test-design / formal-verification skills (and their
       # TLA+/Apalache/Lean toolchain) moved to the hymme repo's flake.
