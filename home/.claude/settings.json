@@ -1,17 +1,9 @@
 {
   "cleanupPeriodDays": 876000,
   "env": {
-    "TZ": "Asia/Tokyo",
-    "ENABLE_TOOL_SEARCH": "true"
+    "TZ": "Asia/Tokyo"
   },
   "permissions": {
-    "allow": [
-      "Bash(git push -f * feature*)",
-      "Bash(git push --force * feature*)",
-      "Bash(docker *)",
-      "Bash(docker-compose *)",
-      "Bash(nix *)"
-    ],
     "deny": [
       "Bash(rm -rf /)",
       "Bash(rm -rf /*)",
@@ -89,7 +81,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash|WebFetch|Read|Grep|Agent|mcp__",
+        "matcher": "Bash|WebFetch|Read|Grep|Agent|mcp__.*",
         "hooks": [
           {
             "type": "command",
@@ -100,7 +92,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Bash|Read|Write|Edit|NotebookEdit|Glob|Grep|TodoWrite|TaskCreate|TaskUpdate|EnterPlanMode|ExitPlanMode|Skill|Agent|AskUserQuestion|EnterWorktree|mcp__",
+        "matcher": "Bash|Read|Write|Edit|NotebookEdit|Glob|Grep|TodoWrite|TaskCreate|TaskUpdate|EnterPlanMode|ExitPlanMode|Skill|Agent|AskUserQuestion|EnterWorktree|mcp__.*",
         "hooks": [
           {
             "type": "command",
@@ -217,11 +209,12 @@
   "alwaysThinkingEnabled": false,
   "promptSuggestionEnabled": false,
   "showClearContextOnPlanAccept": true,
-  "askUserQuestionTimeout": "never",
   "tui": "fullscreen",
   "autoMemoryEnabled": false,
   "skipDangerousModePermissionPrompt": true,
   "theme": "dark-daltonized",
   "skipAutoPermissionPrompt": true,
-  "voiceEnabled": true
+  "voice": {
+    "enabled": true
+  }
 }
