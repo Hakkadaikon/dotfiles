@@ -116,6 +116,14 @@
         "hooks": [
           {
             "type": "command",
+            "command": "[ -n \"$CLAUDE_ENV_FILE\" ] && echo 'export PATH=\"$HOME/.local/share/mise/shims:$PATH\"' >> \"$CLAUDE_ENV_FILE\"; true"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
             "command": "context-mode hook claude-code sessionstart"
           }
         ]
