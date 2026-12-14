@@ -54,5 +54,33 @@
       "nix-community/neovim-nightly-overlay@HEAD": "684bbb62cafdb1262aa6a94fd0854ec03fbf946f",
       "nixos/nixpkgs@nixpkgs-26.05-darwin": "9338f65de96e9bbec48f5ca71bdffd197cc3becc"
     }
+  },
+  {
+    "time": "2026-12-14T18:11:36Z",
+    "tips": {
+      "github/copilot.vim@HEAD": "a12fd5672110c8aa7e3c8419e28c96943ca179be",
+      "sindrets/diffview.nvim@HEAD": "4516612fe98ff56ae0415a259ff6361a89419b0a",
+      "lewis6991/gitsigns.nvim@HEAD": "f9daf287806a48e29ece8d0c4b8875fcb523dfd2",
+      "nvim-mini/mini.pairs@HEAD": "e332261859814c307e72458222070f84b6d6f4e8",
+      "nvim-mini/mini.starter@HEAD": "6bf56c3c2f964917fbdd208bd5ef9fac1a2a644f",
+      "neovim/nvim-lspconfig@HEAD": "be6090fa2c89e96c41a57daa7831e4061550ed2c",
+      "nvim-treesitter/nvim-treesitter@main": "194492ac65136f5ad94e1815624cc8c2c59851c1",
+      "andersevenrud/nvim_context_vt@HEAD": "74c5ec8786426c5458e1a9f6b8b2fd6977ba01ab",
+      "WilliamHsieh/overlook.nvim@HEAD": "f7326ade106e1d0cb908c35e71d8f5b57fc322ee",
+      "nvim-lua/plenary.nvim@HEAD": "74b06c6c75e4eeb3108ec01852001636d85a932b",
+      "nvim-telescope/telescope.nvim@HEAD": "1e1bab730218eaf97fce743be3f56e51075928ac",
+      "rachartier/tiny-code-action.nvim@HEAD": "91a9c32228e9a7761d241023d9ebb9d11d8fb10d",
+      "rachartier/tiny-inline-diagnostic.nvim@HEAD": "02804864ff560cf99be11ba4e5a0a7ef62f8593b",
+      "folke/tokyonight.nvim@HEAD": "d22bc9dfa46761758f9e6a92cec6b490a78f49f8",
+      "atusy/treemonkey.nvim@HEAD": "fa2b0fe24673f2ff42702fcc2769d2631294cb9e",
+      "obaland/vfiler.vim@HEAD": "6c8188b145b0d31c2fdf5c935f8aa4e0f181300f",
+      "haya14busa/vim-edgemotion@HEAD": "8d16bd92f6203dfe44157d43be7880f34fd5c060",
+      "tpope/vim-fugitive@HEAD": "3b753cf8c6a4dcde6edee8827d464ba9b8c4a6f0",
+      "thinca/vim-quickrun@HEAD": "77b4d6ea9972a206f02c736882c2398c36d2983c",
+      "scrooloose/vim-slumlord@HEAD": "5c34739a6ca71ef3617ed71491b3387bb2fb5620",
+      "numtide/flake-utils@HEAD": "cd489559845d81f673a12885576016c65cbe9363",
+      "nix-community/neovim-nightly-overlay@HEAD": "45f0074c6090ce9037e06e377de0d5f74044cc0c",
+      "nixos/nixpkgs@nixpkgs-26.05-darwin": "9338f65de96e9bbec48f5ca71bdffd197cc3becc"
+    }
   }
 ]
