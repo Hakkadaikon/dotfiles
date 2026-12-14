@@ -8,7 +8,7 @@
 
 stdenvNoCC.mkDerivation rec {
   pname = "context-mode";
-  version = "2.2.16";
+  version = "2.2.17";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/context-mode/-/context-mode-${version}.tgz";
