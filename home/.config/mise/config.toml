@@ -3,7 +3,7 @@
 # `mise install`.
 [tools]
 rust-analyzer = "2026-12-07"
-lua-language-server = "3.19.2"
+lua-language-server = "3.19.4"
 terraform-ls = "0.39.1"
 go = "1.27.5" # the go: backend builds with it
 "go:golang.org/x/tools/gopls" = "0.25.0"
