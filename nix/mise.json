@@ -1,9 +1,9 @@
 {
-  "version": "2026.12.11",
+  "version": "2026.12.12",
   "sha256": {
-    "x86_64-linux": "5096d3136955bbb50a224aae8eb98672f2063600883ecde30a6e707215745b11",
-    "aarch64-linux": "c24e812a8f39eddf46f8587f4713e9cff0cbde0803227f68d7928bf0f6267235",
-    "x86_64-darwin": "cc4769207496bc2830a20fa9aae25fc3812cacd6f6bb20f8a0d616f3f8c3e9c8",
-    "aarch64-darwin": "1251fabe19db077c9fc4caf247ddf70633d20860a2df6ebdcaed45c3d344b1e0"
+    "x86_64-linux": "cc98a038f7c1cc65842e94f2f6640c030f992482163f50cdb86f38232b6a7a7b",
+    "aarch64-linux": "5e5eaeefa5d7fcb82194ebda95259fc10829c945f734cf96b15b452f7f409266",
+    "x86_64-darwin": "d986ca0ba4c3d0b3242b6b2eccd9ce7f88cef88f5a4264159c4b631d0f8096ab",
+    "aarch64-darwin": "e8f3262fecfbb5ce5f02f22741aab81c9cfbd133c6664b653dd57a3b7d9feb25"
   }
 }
