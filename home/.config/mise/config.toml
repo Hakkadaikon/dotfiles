@@ -22,7 +22,7 @@ marksman = "2026-02-08"
 tombi = "1.12.0"
 
 # CLI tools
-"github:raine/workmux" = "0.1.288"
+"github:raine/workmux" = "0.1.289"
 "github:raine/git-surgeon" = "0.1.17"
 "github:cantino/mcfly" = "0.9.4"
 "github:alchemmist/lazy-tmux" = "0.3.8"
