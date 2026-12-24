@@ -12,7 +12,7 @@ stdenvNoCC.mkDerivation rec {
 
   src = fetchurl {
     url = "https://registry.npmjs.org/context-mode/-/context-mode-${version}.tgz";
-    hash = "sha512-gEYxWwYneMwzwPyooGuDniTEVZIvM8eBlGOtaANLxwUoEze0+CeKFvUruGGhfxTSTcjDSFTagoGx88Tx0tQ5tQ==";
+    hash = "sha512-M2TQuN93CzrhdxXsZgzPwN8CLBqrsLcC+oA8pwxlAXOZd4CERBujRKnTkIMt/pB8Myi8r4qYHbB1vWhTlNeTMg==";
   };
 
   nativeBuildInputs = [ makeWrapper ];
