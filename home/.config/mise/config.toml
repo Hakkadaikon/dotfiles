@@ -19,7 +19,7 @@ ruff = "0.17.8"
 marksman = "2026-02-08"
 "npm:vscode-langservers-extracted" = "4.10.0"
 "npm:yaml-language-server" = "2.0.0"
-tombi = "1.12.2"
+tombi = "1.12.3"
 
 # CLI tools
 "github:raine/workmux" = "0.1.290"
