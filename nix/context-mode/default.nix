@@ -8,11 +8,11 @@
 
 stdenvNoCC.mkDerivation rec {
   pname = "context-mode";
-  version = "2.2.24";
+  version = "2.2.25";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/context-mode/-/context-mode-${version}.tgz";
-    hash = "sha512-M2TQuN93CzrhdxXsZgzPwN8CLBqrsLcC+oA8pwxlAXOZd4CERBujRKnTkIMt/pB8Myi8r4qYHbB1vWhTlNeTMg==";
+    hash = "sha512-a8lO+69zUDNNSV9nBNj2MJxJFdOmORTiBVyTzNKt6LHf8C6/Y3ILuSo7eKNHZ4eNTryTCGcSUVR2/jczmpXmjA==";
   };
 
   nativeBuildInputs = [ makeWrapper ];
